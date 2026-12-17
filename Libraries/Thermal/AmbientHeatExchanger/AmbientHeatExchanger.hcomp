@@ -1,0 +1,35 @@
+name AmbientHeatExchanger
+kind branch
+version 1.0
+source Behaviour.hpp
+param Conductance .00001 .000000001 1 0
+unit param Conductance "m3/(s Pa)"
+param UA 500 0 1e9 1
+unit param UA "W/K"
+param ReservoirTemperature 323.15 1 2000 1
+unit param ReservoirTemperature "K"
+output Flow 0
+unit output Flow "m3/s"
+output PressureDrop 0
+unit output PressureDrop "Pa"
+output InletTemperature 293.15
+unit output InletTemperature "K"
+output OutletTemperature 293.15
+unit output OutletTemperature "K"
+output HeatRate 0
+unit output HeatRate "W"
+visual basic line 0 50 100 0 3492440 3492440 none - 0 1 ""
+visual basic rect 25 15 50 70 3492440 3492440 none - 0 1 ""
+visual basic rect 27 17 46 66 16777215 16777215 none - 0 1 ""
+visual basic line 30 35 40 30 3492440 3492440 none - 0 1 ""
+visual basic text 30 18 40 22 3492440 3492440 none - 0 1 "HX"
+anchor A 0 50 50
+anchor B 100 50 50
+anchor output.OutletTemperature 80 0 0
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "AmbientHeatExchanger"
+visual window text 5 5 90 20 3492440 3492440 text output.InletTemperature 0 1 "Inlet (K):"
+visual window text 5 28 90 20 3492440 3492440 text output.OutletTemperature 0 1 "Outlet (K):"
+visual window text 5 51 90 20 3492440 3492440 text output.HeatRate 0 1 "Heat rate (W):"
+visual window control 5 75 90 20 3492440 3492440 text param.ReservoirTemperature 0 1 "Reservoir (K):"
+description "Single liquid stream exchanging heat with a fixed-temperature reservoir. Exponential NTU relation, bidirectional flow. Not a two-stream exchanger; no wall storage."

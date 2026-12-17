@@ -1,0 +1,24 @@
+name TON
+kind signal
+version 1.0
+source Behaviour.hpp
+input Enable 0
+param Delay 1 0 86400 1
+unit param Delay "s"
+state Elapsed 0
+unit state Elapsed "s"
+output Q 0
+output ET 0
+unit output ET "s"
+visual basic rect 0 0 100 100 5263440 5263440 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 12 24 80 40 2383239 2383239 none - 0 1 "TON"
+anchor input.Enable 0 50.0 50.0
+anchor output.Q 100 33.3333 33.3333
+anchor output.ET 100 66.6667 66.6667
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "TON"
+visual window text 5 10 90 20 2383239 2383239 none - 0 1 "TON"
+visual window text 5 35 90 20 1523286 1523286 text output.Q 0 1 "Q:"
+visual window control 10 65 80 25 2383239 2383239 text param.Delay 0 1 "Delay:"
+description "On-delay timer. Enable drives elapsed time; Delay is seconds. Output Q is true when the delay expires."
