@@ -48,7 +48,7 @@ Definition parseDefinition(const std::string& text,const fs::path& dir){
                 std::string role,name,value;req(bool(s>>role>>name>>std::quoted(value))&&value.size()<=32,"unit role field unit");
                 auto* vars=role=="param"?&d.params:role=="input"?&d.inputs:role=="output"?&d.outputs:role=="state"?&d.states:nullptr;
                 req(vars!=nullptr,"Unknown unit role");auto it=std::find_if(vars->begin(),vars->end(),[&](const Var& v){return v.name==name;});req(it!=vars->end()&&keys.insert("unit:"+role+":"+name).second,"Unknown field or duplicate unit");it->unit=value;
-            }else if(k=="visual"){VisualShape v;req(bool(s>>v.view>>v.kind>>v.x>>v.y>>v.w>>v.h>>v.color>>v.alternate>>v.property>>v.field>>v.low>>v.high>>std::quoted(v.caption)),"Invalid visual directive");d.visuals.push_back(std::move(v));}
+            }else if(k=="visual"){VisualShape v;req(bool(s>>v.view>>v.kind>>v.x>>v.y>>v.w>>v.h>>v.color>>v.alternate>>v.property>>v.field>>v.low>>v.high>>std::quoted(v.caption)),"Invalid visual directive");std::string extra;while(s>>extra){if(extra=="style"){int filled=1;req(bool(s>>filled>>v.stroke>>v.strokeWidth)&&(filled==0||filled==1),"style filled(0/1) strokeRGB(-1=none) width");v.filled=filled!=0;}else if(extra=="path")req(bool(s>>std::quoted(v.path)),"path \"M x y ...\"");else throw Error("Unexpected token: "+extra);}d.visuals.push_back(std::move(v));}
             else if(k=="anchor"){VisualAnchor a;req(bool(s>>a.port>>a.x>>a.y>>a.endY),"anchor port x y endY");d.anchors.push_back(std::move(a));}
             else throw Error("Unknown directive "+k);
     end(s);

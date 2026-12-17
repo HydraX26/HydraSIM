@@ -20,6 +20,12 @@ HydraDEV uses both the navigation tree and page tabs to select the component edi
 
 In HydraPLANT, use **Add object** to place a **Constant** and an **ADD** block. On the offline chart, click **Y** on the Constant, then **X1** on the ADD. A line follows the pointer after the first click. You can also start from the input, or click the visible signal name. Press **Esc** to cancel or use **Undo** to remove a completed edit. If several terminals occupy the same point, choose the intended one from the popup. Click compatible physical ports in the same way. For endpoints on separate charts, click the first pin, select the other offline chart tab, and click its pin. Each chart remembers its zoom and pan for the session. Right-click an object or chart tab (or press F2 when it has focus) to rename it. Connections and PLC tag references are preserved.
 
+## Draw component symbols
+
+In HydraDEV, open the **Basic symbol**, **Link symbol** or **Operating window** tab. Draw with the pen, pencil, line, rectangle, rounded rectangle, ellipse, polygon, star and text tools. Use **Nodes** to edit curve points, and set fill, stroke, width and order above the artboard. **Connector** drags a connector to a new position on the Basic symbol. Save or publish as usual.
+
+Connectors are triangles: inputs point into the object and outputs point away from it. A connector is filled when it is wired or bound to a PLC tag. Symbols that use paths or stroke styles need this version or later to load.
+
 ## Run tests on the desktop
 
 In HydraPLANT choose **Testing → Select and run tests…**. **PIN-001 · Wire signal pins on the chart** is preselected. Choose **Slow** and press **Run selected**. Keep the fixture window visible and leave the pointer free during playback. This case opens a disposable plant, clicks the displayed terminals, checks the visible wire and saves and reads back the two connections; then it connects pins across charts and renames a chart. It needs built applications and runs without compiling a simulation module. **PIN-RUNTIME-001** repeats the workflow and checks the deployed ADD result using MSVC.

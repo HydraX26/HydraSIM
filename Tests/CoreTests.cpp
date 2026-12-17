@@ -1,3 +1,4 @@
+#include "VectorPath.hpp"
 #include "CheckReport.hpp"
 #include "Model.hpp"
 #include "PinWiring.hpp"
@@ -186,6 +187,17 @@ int main(int argc,char** argv)
     primitive.property="visible";resolved=resolveVisual(primitive,[](const std::string&){return std::optional<double>(0);});check(!resolved.visible,"Visibility binding");
     primitive.property="text";resolved=resolveVisual(primitive,[](const std::string&){return std::optional<double>{};});check(resolved.shape.caption.find("--")!=std::string::npos,"Missing value label");
     auto invalid=graphic;invalid.params[0].online=false;rejects([&]{validateVisuals(invalid);},"Readonly control accepted");invalid=graphic;invalid.visuals[0].field="state.Missing";rejects([&]{validateVisuals(invalid);},"Unknown binding accepted");invalid=graphic;invalid.visuals[0].w=100;rejects([&]{validateVisuals(invalid);},"Invalid geometry accepted");invalid=graphic;invalid.anchors.push_back(invalid.anchors[0]);rejects([&]{validateVisuals(invalid);},"Duplicate anchor accepted");
+    {VisualShape pen;pen.kind="path";pen.filled=false;pen.stroke=0x112233;pen.strokeWidth=3;fitShape(pen,ellipsePath(10,20,40,30));
+     Definition art=graphic;art.visuals={pen};auto back=parseDefinition(serializeDefinition(art));
+     check(back.visuals.size()==1&&back.visuals[0].path==pen.path&&!back.visuals[0].filled&&back.visuals[0].stroke==0x112233&&back.visuals[0].strokeWidth==3,"Path style round trip");
+     check(pen.x==10&&pen.y==20&&pen.w==40&&pen.h==30&&toArtboard(pen).nodes.size()==4,"Path fitted to its box");
+     check(shapeContains(pen,{30,20},1)&&!shapeContains(pen,{30,35},1),"Unfilled path picks outline only");pen.filled=true;check(shapeContains(pen,{30,35},1),"Filled path picks interior");
+     for(auto& shape:{rectanglePath(0,0,100,100),roundedPath(0,0,100,100),polygonPath(0,0,100,100,6),polygonPath(0,0,100,100,5,.45)}){VisualShape s;fitShape(s,shape);check(formatPath(parsePath(s.path))==s.path,"Generated path is stable");}
+     rejects([]{parsePath("L 1 1");},"Path without M accepted");rejects([]{parsePath("M 0 0 L 101 0");},"Path outside artboard accepted");rejects([]{parsePath("M 0 0 L 1 1 M 2 2");},"Second subpath accepted");
+     auto bad=art;bad.visuals[0].path.clear();rejects([&]{validateVisuals(bad);},"Empty path accepted");
+     auto in=pinTriangle({0,30},0,0,100,60,true,8),out=pinTriangle({100,30},0,0,100,60,false,8),top=pinTriangle({50,0},0,0,100,60,true,8);
+     check(in[0].x==4&&out[0].x==104&&top[0].y==4,"Inputs point inward and outputs outward");
+     Plant wired;wired.signals.push_back({"a","Y","b","X"});check(pinConnected(wired,"a","Y",PinRole::output)&&pinConnected(wired,"b","X",PinRole::input)&&!pinConnected(wired,"b","X",PinRole::output)&&!pinConnected(wired,"a","Y",PinRole::physical),"Connector filled state");}
     auto frozen=graphic;graphic.visuals.clear();check(frozen.visuals.size()==2,"Visual metadata revision isolation");
     // Workspace tests use only metadata; no equipment component is created.
     auto second=draft.objects[0];second.id="T2";draft.objects.push_back(second);editConnection(draft,lib,{"T","O1","B","A"},false,false);editConnection(draft,lib,{"B","B","T2","I1"},false,false);auto deployed=draft;addChart(draft,"Area/Transfer");addChart(draft,"Area/Empty");moveToChart(draft,"T","Area/Transfer");auto chartRound=parsePlant(serialize(draft));check(chartRound.charts.size()==3&&chartRound.objects[0].chart=="Area/Transfer","Chart round trip");check(deployed.charts.size()==1&&deployed.objects[0].chart=="Main","Offline chart edit mutated deployed copy");check(plan(chartRound,lib).nodeCount==plan(deployed,lib).nodeCount,"Chart partition changed physical topology");check(generate(plan(chartRound,lib),lib)==generate(plan(deployed,lib),lib),"Chart-only change altered generated machine-code source");

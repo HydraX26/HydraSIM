@@ -13,6 +13,9 @@ struct VisualShape {
     std::uint32_t color=0x607B91, alternate=0x16A34A;
     std::string caption, property="none", field="-";
     double low=0,high=1;
+    // Optional "style" and "path" suffixes; defaults reproduce the original flat primitives.
+    bool filled=true;long stroke=-1;double strokeWidth=1.5;
+    std::string path;
 };
 struct VisualAnchor {std::string port;double x=0,y=50,endY=50;};
 struct VisualPoint {double x,y;};

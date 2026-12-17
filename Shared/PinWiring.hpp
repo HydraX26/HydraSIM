@@ -19,6 +19,18 @@ inline bool chartPinExists(const Plant& p,const Library& library,const ChartPin&
     const auto& vars=pin.role==PinRole::input?d->second.inputs:d->second.outputs;
     return std::any_of(vars.begin(),vars.end(),[&](const Var& v){return v.name==pin.name;});
 }
+// Drives the filled or open state of a connector triangle. A bound PLC tag counts as a connection.
+inline bool pinConnected(const Plant& p,const std::string& object,const std::string& name,PinRole role){
+    for(const auto& l:role==PinRole::physical?p.links:p.signals){
+        if(role!=PinRole::input&&l.a==object&&l.pa==name)return true;
+        if(role!=PinRole::output&&l.b==object&&l.pb==name)return true;
+    }
+    if(role==PinRole::physical)return false;
+    for(const auto& t:p.plcTags){const auto& m=t.mapping;if(m.object==object&&m.name==name&&m.role==(role==PinRole::input?unsigned(hydra::input):unsigned(hydra::output)))return true;}
+    return false;
+}
+// Branch port A is the inlet and B the outlet; a boundary's single port is drawn pointing outward.
+inline bool inletPort(const std::string& name){return name=="A"||(!name.empty()&&name[0]=='I');}
 // Distances are in chart DIPs. A terminal always wins over a nearby text label.
 inline std::optional<int> pinHit(long dx,long dy,double zoom,const std::string& name,PinRole role){
     if(std::abs(dx)<=9&&std::abs(dy)<=9&&dx*dx+dy*dy<=81)return int(dx*dx+dy*dy);

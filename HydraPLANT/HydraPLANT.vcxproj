@@ -28,6 +28,9 @@
 <ClInclude Include="..\Shared\HydraKernel.hpp"/>
 <ClInclude Include="..\Shared\Model.hpp"/>
 <ClInclude Include="..\Shared\VisualModel.hpp"/>
+<ClInclude Include="..\Shared\VectorPath.hpp"/>
+<ClInclude Include="..\Shared\SymbolRender.hpp"/>
+<ClInclude Include="..\Shared\SymbolEditor.hpp"/>
 <ClInclude Include="..\Shared\Engineering.hpp"/>
 <ClInclude Include="..\Shared\Workspace.hpp"/>
 <ClInclude Include="..\Shared\WorkspaceLayout.hpp"/>
