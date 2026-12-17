@@ -1,0 +1,8 @@
+HYDRA_COUPLING 1
+command real32 0 Sum X1 3
+command real32 2 Sum X2 3
+command real32 4 Source Value 1
+command real32 6 Ratio X1 3
+feedback real32 0 Sum Y 4
+feedback real32 2 Ratio Y 4
+feedback real32 4 Source Y 4

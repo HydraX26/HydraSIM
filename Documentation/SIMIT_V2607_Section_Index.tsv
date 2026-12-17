@@ -1,0 +1,392 @@
+Section	Reference heading	Page	Review status
+1	Basics of SIMIT	23	Review individually — see parity register
+1.1	Operating principle	23	Review individually — see parity register
+1.2	DEMO mode	23	Excluded licensing/demo restrictions
+1.3	Starting SIMIT	25	Review individually — see parity register
+1.4	Starting of SIMIT via call parameters	26	Review individually — see parity register
+1.5	The SIMIT graphical user interface	28	Review individually — see parity register
+1.6	Creating a simulation	31	Review individually — see parity register
+1.6.1	Structure of a simulation	31	Review individually — see parity register
+1.6.2	Visualizing a simulation	32	Review individually — see parity register
+1.6.3	Visualizing coupling signals	35	Review individually — see parity register
+1.7	Simulation	38	Review individually — see parity register
+1.7.1	The states of a simulation	38	Review individually — see parity register
+1.7.2	Simulation operator control and monitoring	41	Review individually — see parity register
+1.7.2.1	Actions during ongoing simulation	41	Review individually — see parity register
+1.7.2.2	Display of the simulation load	41	Review individually — see parity register
+1.7.2.3	Changes in a simulation project while a simulation is running	43	Review individually — see parity register
+1.7.3	Settings for simulation	45	Review individually — see parity register
+1.7.3.1	Operating modes	45	Review individually — see parity register
+1.7.3.2	Time slices	49	Review individually — see parity register
+1.7.3.3	Speeding up and slowing simulation	50	Review individually — see parity register
+1.7.3.4	Adjustable timeout times	51	Review individually — see parity register
+1.8	Distributed simulation	52	Review individually — see parity register
+1.8.1	Method of operation of the distributed simulation	52	Review individually — see parity register
+1.8.2	Configuration of a distributed simulation	53	Review individually — see parity register
+1.8.3	Data exchange in a distributed simulation	55	Review individually — see parity register
+1.8.4	Setup firewall	56	Review individually — see parity register
+1.8.5	"Create screen link ""SIMIT Client"""	57	Review individually — see parity register
+1.8.6	Start distributed simulation	58	Review individually — see parity register
+1.8.7	Changing distributed simulation on a client PC	59	Review individually — see parity register
+2	Couplings	61	Review individually — see parity register
+2.1	Coupling concept	61	Review individually — see parity register
+2.1.1	Couplings in the SIMIT architecture	61	Review individually — see parity register
+2.1.2	Couplings to SIMATIC PLCs	63	Review individually — see parity register
+2.2	Coupling editor	64	Review individually — see parity register
+2.3	Activation and deactivation of couplings	66	Review individually — see parity register
+2.3.1	Activation and deactivation of couplings	66	Review individually — see parity register
+2.3.2	Activating couplings	66	Review individually — see parity register
+2.3.3	Deactivating couplings	67	Review individually — see parity register
+2.3.4	Revoking coupling assignments	67	Review individually — see parity register
+2.4	HWCNExport	68	Review individually — see parity register
+2.4.1	HWCNExport introduction	68	Review individually — see parity register
+2.4.2	Creating a HWCNExport file from STEP 7 projects	69	Review individually — see parity register
+2.4.3	Creating an HWCNExport file from TIA projects	69	Review individually — see parity register
+2.5	Virtual Controller	70	Review individually — see parity register
+2.5.1	How the Virtual Controller works	70	Review individually — see parity register
+2.5.1.1	Introduction	70	Review individually — see parity register
+2.5.1.2	Requirements for a simulation network	76	Review individually — see parity register
+2.5.1.3	Functions	77	Review individually — see parity register
+2.5.1.4	Basics of Virtual Controller communication	78	Review individually — see parity register
+2.5.1.5	Supported system functions	80	Review individually — see parity register
+2.5.1.6	Supported S7 blocks	81	Review individually — see parity register
+2.5.1.7	Supported services	82	Review individually — see parity register
+2.5.1.8	Handling sync errors	85	Review individually — see parity register
+2.5.1.9	Sequential control	86	Review individually — see parity register
+2.5.1.10	Data record communication	88	Review individually — see parity register
+2.5.1.11	Substitute mechanism for data exchange	89	Review individually — see parity register
+2.5.1.12	Notes on using a Virtual Controller	89	Review individually — see parity register
+2.5.2	Configuring the Virtual Controller	90	Review individually — see parity register
+2.5.2.1	Configuring Virtual Controllers	90	Review individually — see parity register
+2.5.2.2	Creating a Virtual Controller	92	Review individually — see parity register
+2.5.2.3	Importing a STEP 7 / PCS 7 / TIA Portal project	93	Review individually — see parity register
+2.5.2.4	Configuring Virtual Controllers	95	Review individually — see parity register
+2.5.2.5	Distribution editor (Virtual Controller)	95	Review individually — see parity register
+2.5.2.6	Importing or removing settings for Virtual Controllers	99	Review individually — see parity register
+2.5.2.7	Configuring an additional PC	101	Review individually — see parity register
+2.5.3	Virtual Controller during simulation	102	Review individually — see parity register
+2.5.3.1	Monitoring the CPU operating mode (distribution editor)	102	Review individually — see parity register
+2.5.3.2	Restart Virtual Controllers	103	Review individually — see parity register
+2.5.3.3	Changing the CPU operating mode (coupling editor)	104	Review individually — see parity register
+2.5.4	Editing signals	105	Review individually — see parity register
+2.5.4.1	Properties of the Virtual Controller coupling	105	Review individually — see parity register
+2.5.4.2	Importing DB data from STL sources	108	Review individually — see parity register
+2.6	PLCSIM Advanced coupling	110	Review individually — see parity register
+2.6.1	Operating principle of the PLCSIM Advanced coupling	110	Review individually — see parity register
+2.6.2	"Creating a coupling of the ""PLCSIM Advanced"" type"	112	Review individually — see parity register
+2.6.3	Importing hardware configuration to station	113	Review individually — see parity register
+2.6.4	Configuring a PLCSIM Advanced coupling station	115	Review individually — see parity register
+2.6.5	Distribution editor (PLCSIM Advanced)	116	Review individually — see parity register
+2.7	PLCSIM coupling	118	Review individually — see parity register
+2.7.1	How the PLCSIM coupling works	118	Review individually — see parity register
+2.7.2	Configuring the PLCSIM coupling	119	Review individually — see parity register
+2.7.2.1	Creating a PLCSIM coupling	119	Review individually — see parity register
+2.7.2.2	Configuring I/O signals in the PLCSIM coupling	120	Review individually — see parity register
+2.7.2.3	Properties of the PLCSIM coupling	120	Review individually — see parity register
+2.8	OPC coupling	121	Review individually — see parity register
+2.8.1	How the OPC coupling works	121	Review individually — see parity register
+2.8.2	Signal transfer between OPC server and OPC client	123	Review individually — see parity register
+2.8.3	Mapping of signals and data types of an OPC server	125	Review individually — see parity register
+2.8.4	Status of OPC servers	126	Review individually — see parity register
+2.8.5	Configuring an OPC DA client/server coupling	128	Review individually — see parity register
+2.8.5.1	Principle of operation of the SIMIT OPC DA server	128	Review individually — see parity register
+2.8.5.2	Configuring a SIMIT OPC DA server coupling	129	Review individually — see parity register
+2.8.5.3	Configuring an OPC DA client coupling	130	Review individually — see parity register
+2.8.5.4	Properties of the SIMIT OPC DA server coupling	131	Review individually — see parity register
+2.8.5.5	Properties of the OPC DA client coupling	132	Review individually — see parity register
+2.8.5.6	Notes on DCOM configuration	133	Review individually — see parity register
+2.8.6	Configuring the OPC UA client/server coupling	134	Review individually — see parity register
+2.8.6.1	Operating principle of the SIMIT OPC UA server	134	Review individually — see parity register
+2.8.6.2	Setting up the firewall for OPC UA server	136	Review individually — see parity register
+2.8.6.3	Configuring a SIMIT OPC UA server coupling	137	Review individually — see parity register
+2.8.6.4	Properties of the OPC UA server coupling	138	Review individually — see parity register
+2.8.6.5	Principle of operation of the OPC UA client coupling	138	Review individually — see parity register
+2.8.6.6	Configuring an OPC UA client coupling	139	Review individually — see parity register
+2.8.6.7	Error messages upon connection to the OPC UA server	140	Review individually — see parity register
+2.8.6.8	Properties of the OPC UA client coupling	141	Review individually — see parity register
+2.8.6.9	Operating principle of the SIMIT gPROMS coupling	142	Review individually — see parity register
+2.8.6.10	Enabling a gPROMS co-simulation	144	Review individually — see parity register
+2.8.6.11	Configuring a SIMIT gPROMS coupling	145	Review individually — see parity register
+2.8.6.12	Properties of the gPROMS coupling	145	Review individually — see parity register
+2.8.6.13	Additional properties of the signals of a gPROMS coupling	146	Review individually — see parity register
+2.8.6.14	Certificates	146	Review individually — see parity register
+2.9	Shared memory coupling	148	Review individually — see parity register
+2.9.1	How the SHM coupling works	148	Review individually — see parity register
+2.9.1.1	Accessing the memory area	149	Review individually — see parity register
+2.9.1.2	Structure of the memory area	150	Review individually — see parity register
+2.9.1.3	Creating the memory area	153	Review individually — see parity register
+2.9.2	Configuring the SHM coupling	154	Review individually — see parity register
+2.9.2.1	Creating an SHM coupling	154	Review individually — see parity register
+2.9.2.2	Configuring the signals in the SHM coupling	154	Review individually — see parity register
+2.9.2.3	Signal properties in the SHM coupling	156	Review individually — see parity register
+2.9.2.4	Properties of the SHM coupling	156	Review individually — see parity register
+2.9.2.5	Importing and exporting signals	157	Review individually — see parity register
+2.10	Plant Simulation	158	Review individually — see parity register
+2.11	Mechatronics Concept Designer coupling	159	Review individually — see parity register
+2.11.1	How the Mechatronics Concept Designer coupling works	159	Review individually — see parity register
+2.11.2	Usage scenarios of the Mechatronics Concept Designer coupling	163	Review individually — see parity register
+2.11.3	Configuring Mechatronics Concept Designer coupling	166	Review individually — see parity register
+2.11.3.1	Creating the Mechatronics Concept Designer coupling	166	Review individually — see parity register
+2.11.3.2	Importing signals	166	Review individually — see parity register
+2.11.3.3	Editing signal properties in the Mechatronics Concept Designer coupling	167	Review individually — see parity register
+2.11.3.4	Configuring the isochronous Mechatronics Concept Designer coupling	168	Review individually — see parity register
+2.11.3.5	Properties of the Mechatronics Concept Designer coupling	168	Review individually — see parity register
+2.12	TableReader coupling	170	Review individually — see parity register
+2.12.1	Operating principle of TableReader coupling	170	Review individually — see parity register
+2.12.1.1	"Operating principle of ""TableReader"" coupling"	170	Review individually — see parity register
+2.12.1.2	Structure of a TableReader table	170	Review individually — see parity register
+2.12.2	Configuring the TableReader coupling	170	Review individually — see parity register
+2.12.2.1	Creating a TableReader coupling	170	Review individually — see parity register
+2.12.2.2	Importing a table	171	Review individually — see parity register
+2.13	Editing the signals of a coupling	171	Review individually — see parity register
+2.13.1	Signal basics	171	Review individually — see parity register
+2.13.1.1	Coupling data direction	171	Review individually — see parity register
+2.13.1.2	Meaning of the coupling name	172	Review individually — see parity register
+2.13.1.3	Sorting and filtering of signals in the coupling editor	172	Review individually — see parity register
+2.13.1.4	Addressing signals	173	Review individually — see parity register
+2.13.1.5	Fixing signals in the coupling editor	173	Review individually — see parity register
+2.13.1.6	Mapping of SIMATIC data types in SIMIT	176	Review individually — see parity register
+2.13.1.7	Access to a data record or memory area	177	Review individually — see parity register
+2.13.1.8	Converting the data width of signals	178	Review individually — see parity register
+2.13.1.9	Scaling analog signals	179	Review individually — see parity register
+2.13.2	Importing and exporting signals	181	Review individually — see parity register
+2.13.2.1	File formats for signals	181	Review individually — see parity register
+2.13.2.2	Symbol table	182	Review individually — see parity register
+2.13.2.3	Variable table	183	Review individually — see parity register
+2.13.2.4	Signal table	184	Review individually — see parity register
+2.13.2.5	INI format of the OPC couplings	185	Review individually — see parity register
+2.13.2.6	Spreadsheet format (xlsx) of the gPROMS coupling	186	Review individually — see parity register
+2.13.2.7	JSON format of the gPROMS coupling	187	Review individually — see parity register
+2.13.2.8	Importing signal properties	188	Review individually — see parity register
+2.13.2.9	Importing PLC variable lists	189	Review individually — see parity register
+2.13.2.10	Exporting signal properties	189	Review individually — see parity register
+2.13.3	Using I/O signals	191	Review individually — see parity register
+2.13.3.1	I/O signals for connection on charts	191	Review individually — see parity register
+2.13.3.2	I/O signals for animations	192	Review individually — see parity register
+2.13.3.3	I/O signals in controls on charts	193	Review individually — see parity register
+2.13.3.4	I/O signals in trends	193	Review individually — see parity register
+2.13.3.5	Multiple use of I/O connectors	194	Review individually — see parity register
+2.13.4	Interconnecting signals	194	Review individually — see parity register
+2.13.5	Splitting a signal	195	Review individually — see parity register
+2.13.6	Combining signals	196	Review individually — see parity register
+2.13.7	Preassigning signals	197	Review individually — see parity register
+2.13.8	Fixing a signal	198	Review individually — see parity register
+2.13.9	Addressing a signal symbolically	198	Review individually — see parity register
+2.13.10	Scaling signals	199	Review individually — see parity register
+2.13.11	Transferring scaling to another signal	200	Review individually — see parity register
+2.13.12	Limiting a signal	201	Review individually — see parity register
+2.13.13	"Creating a signal of data type ""String"""	202	Review individually — see parity register
+2.13.14	Reading signals from an OPC server	203	Review individually — see parity register
+2.13.15	"Configuring a signal ""With readback capability"""	204	Review individually — see parity register
+2.14	Simulate device faults	205	Review individually — see parity register
+2.14.1	Simulation of device faults	205	Review individually — see parity register
+2.14.2	Simulate device faults	208	Review individually — see parity register
+3	Simulation model	211	Review individually — see parity register
+3.1	Project manager	211	Review individually — see parity register
+3.1.1	View and functions of the Project Manager	211	Review individually — see parity register
+3.1.2	Properties	212	Review individually — see parity register
+3.1.3	Versioning	213	Review individually — see parity register
+3.1.4	Write protection	214	Review individually — see parity register
+3.2	Chart editor	216	Review individually — see parity register
+3.2.1	Creating and editing charts	216	Review individually — see parity register
+3.2.2	Overview of editing a chart	219	Review individually — see parity register
+3.2.3	Using and connecting components and controls	223	Review individually — see parity register
+3.2.3.1	Component symbols	223	Review individually — see parity register
+3.2.3.2	Symbols for the controls	225	Review individually — see parity register
+3.2.3.3	Structure of the simulation model	225	Review individually — see parity register
+3.2.3.4	Component connectors	226	Review individually — see parity register
+3.2.3.5	Connectors for controls	226	Review individually — see parity register
+3.2.3.6	Connecting I/O	227	Review individually — see parity register
+3.2.3.7	Setting inputs	230	Review individually — see parity register
+3.2.3.8	Properties of components	231	Review individually — see parity register
+3.2.3.9	Component error messages	238	Review individually — see parity register
+3.2.3.10	Properties of controls	238	Review individually — see parity register
+3.2.4	Visualizing graphics	240	Review individually — see parity register
+3.2.5	Visualizing signals	243	Review individually — see parity register
+3.2.6	Printing charts	243	Review individually — see parity register
+3.2.7	Activation and deactivation of charts	244	Review individually — see parity register
+3.2.7.1	Activation and deactivation of charts	244	Review individually — see parity register
+3.2.7.2	Activating charts	244	Review individually — see parity register
+3.2.7.3	Deactivating charts	245	Review individually — see parity register
+3.3	Task cards	246	Review individually — see parity register
+3.3.1	"""Components"" task card"	246	Review individually — see parity register
+3.3.2	"""Controls"" task card"	248	Review individually — see parity register
+3.3.3	"""Macros"" task card"	250	Review individually — see parity register
+3.3.4	"""Graphic"" task card"	251	Review individually — see parity register
+3.3.5	"""Templates"" task card"	252	Review individually — see parity register
+3.3.6	"""Projects"" task card"	253	Review individually — see parity register
+3.3.7	"""Signals"" task card"	255	Review individually — see parity register
+3.4	Macro component editor	256	Review individually — see parity register
+3.4.1	Macro editor	256	Review individually — see parity register
+3.4.2	Inserting dividing lines between macro component I/Os	259	Review individually — see parity register
+3.4.3	Topological connectors of macro components	260	Review individually — see parity register
+3.4.4	Default settings for macro component inputs	260	Review individually — see parity register
+3.4.5	Defining parameters of macro components	261	Review individually — see parity register
+3.4.6	Properties of macro components	261	Review individually — see parity register
+3.4.7	Find and Replace in macro components	262	Review individually — see parity register
+3.4.8	Using macro components	262	Review individually — see parity register
+3.5	Migrating projects from previous versions of SIMIT	263	Review individually — see parity register
+4	Automatic model creation	265	Review individually — see parity register
+4.1	Templates	266	Review individually — see parity register
+4.1.1	Find and replace in templates	268	Review individually — see parity register
+4.1.2	Instantiating templates by entering replacements	268	Review individually — see parity register
+4.1.3	Creating tables from a template	269	Review individually — see parity register
+4.1.4	Defining a folder hierarchy for templates	270	Review individually — see parity register
+4.1.5	Addressing a module via the I/O address	270	Review individually — see parity register
+4.1.6	Indirect addressing	271	Review individually — see parity register
+4.1.7	Opening basic templates in the editor	272	Review individually — see parity register
+4.2	Instantiation of templates from files or the simulation model	272	Review individually — see parity register
+4.2.1	Instantiating templates from files	272	Review individually — see parity register
+4.2.2	Table import	273	Review individually — see parity register
+4.2.3	IEA import	277	Review individually — see parity register
+4.2.4	CMT import	279	Review individually — see parity register
+4.2.4.1	Instantiating templates for interconnection between CMTs	282	Review individually — see parity register
+4.2.5	Instantiating templates from the simulation model	283	Review individually — see parity register
+4.3	Automated import	284	Review individually — see parity register
+4.3.1	Import charts from ZIP or XML files	284	Review individually — see parity register
+4.3.2	Syntax of the XML file	285	Review individually — see parity register
+4.3.3	Examples of XML files	293	Review individually — see parity register
+4.3.4	"Structure of the control file ""procedure.cfg"" for import from ZIP file"	293	Review individually — see parity register
+4.4	Bulk engineering	299	Review individually — see parity register
+4.4.1	Exporting data	299	Review individually — see parity register
+4.4.2	Content of the export file	300	Review individually — see parity register
+4.4.3	Importing data	301	Review individually — see parity register
+5	Diagnostics & visualization	303	Review individually — see parity register
+5.1	Trend and messaging editor	303	Review individually — see parity register
+5.1.1	Functions of the Trend and Messaging Editor	303	Review individually — see parity register
+5.1.2	Message system	303	Review individually — see parity register
+5.1.2.1	Message classes	303	Review individually — see parity register
+5.1.2.2	Message editor	304	Review individually — see parity register
+5.1.2.3	Editing messages	304	Review individually — see parity register
+5.1.2.4	Message – the message component	305	Review individually — see parity register
+5.1.2.5	Component-specific messages	306	Review individually — see parity register
+5.1.2.6	Messages in the status bar	306	Review individually — see parity register
+5.1.2.7	Limitations of the message system	306	Review individually — see parity register
+5.1.3	Archive	306	Review individually — see parity register
+5.1.4	Trends	308	Review individually — see parity register
+5.1.4.1	Signal with trends	308	Review individually — see parity register
+5.1.4.2	Adding and configuring trends	308	Review individually — see parity register
+5.1.4.3	Displaying trends	311	Review individually — see parity register
+5.1.4.4	Trend editor	316	Review individually — see parity register
+5.2	Find & replace	317	Review individually — see parity register
+5.2.1	Find	318	Review individually — see parity register
+5.2.1.1	Finding with the Find & replace editor	318	Review individually — see parity register
+5.2.1.2	Searching using the properties of signals and connectors	320	Review individually — see parity register
+5.2.1.3	Searching for fixed signals	320	Review individually — see parity register
+5.2.2	Replace	321	Review individually — see parity register
+5.2.2.1	Replacing with the Find & Replace editor	321	Review individually — see parity register
+5.2.2.2	Refresh	322	Review individually — see parity register
+5.3	Consistency check	322	Review individually — see parity register
+5.4	Analysis functions	323	Review individually — see parity register
+5.4.1	Basics of the analysis function	323	Review individually — see parity register
+5.4.2	Generating analyses	325	Review individually — see parity register
+6	Scripts	327	Review individually — see parity register
+6.1	How scripts work	327	Review individually — see parity register
+6.2	Handling of scripts	328	Review individually — see parity register
+6.2.1	Creating a script	328	Review individually — see parity register
+6.2.2	Executing a script	329	Review individually — see parity register
+6.2.3	External scripts	330	Review individually — see parity register
+6.3	Script syntax	331	Review individually — see parity register
+6.3.1	Controlling the script	331	Review individually — see parity register
+6.3.2	Composing scripts	332	Review individually — see parity register
+6.3.3	Commenting scripts	333	Review individually — see parity register
+6.3.4	Signals in scripts	333	Review individually — see parity register
+6.3.5	Controlling the simulation	334	Review individually — see parity register
+6.3.5.1	Initializing a simulation	334	Review individually — see parity register
+6.3.5.2	Starting the simulation	335	Review individually — see parity register
+6.3.5.3	Starting and waiting until an absolute time	335	Review individually — see parity register
+6.3.5.4	Starting and waiting until a relative time	335	Review individually — see parity register
+6.3.5.5	Starting and waiting for a certain number of time slices	336	Review individually — see parity register
+6.3.5.6	Starting and waiting for an event	336	Review individually — see parity register
+6.3.5.7	Stopping the simulation	336	Review individually — see parity register
+6.3.5.8	Executing a single step	336	Review individually — see parity register
+6.3.5.9	Saving a snapshot	337	Review individually — see parity register
+6.3.5.10	Loading a snapshot	337	Review individually — see parity register
+6.3.5.11	Resetting the simulation time	337	Review individually — see parity register
+6.3.6	Logging	338	Review individually — see parity register
+6.3.6.1	Opening and closing log files	338	Review individually — see parity register
+6.3.6.2	Unformatted output	338	Review individually — see parity register
+6.3.6.3	Formatted output	339	Review individually — see parity register
+6.3.6.4	Outputting time and date	339	Review individually — see parity register
+6.3.6.5	Outputting version information	340	Review individually — see parity register
+6.3.6.6	The _printlog system function	340	Review individually — see parity register
+6.3.7	Signal curves	341	Review individually — see parity register
+6.3.7.1	Opening and closing a plot file	341	Review individually — see parity register
+6.3.7.2	Specifying signals	342	Review individually — see parity register
+6.3.7.3	Specifying a cycle	342	Review individually — see parity register
+6.3.8	Setting signals	342	Review individually — see parity register
+6.3.8.1	Setting individual values	343	Review individually — see parity register
+6.3.8.2	Separating connected signals	343	Review individually — see parity register
+6.3.8.3	Specifying signals	344	Review individually — see parity register
+6.3.9	Conditional execution	344	Review individually — see parity register
+6.3.10	Accessing the simulation time	346	Review individually — see parity register
+7	Licensing	347	Excluded licensing/demo restrictions
+7.1	License model	347	Excluded licensing/demo restrictions
+8	Menus and dialog boxes	351	Review individually — see parity register
+8.1	Menus	351	Review individually — see parity register
+8.1.1	Portal view > Start	351	Review individually — see parity register
+8.1.2	Portal view > Couplings	352	Review individually — see parity register
+8.1.3	Portal view > Simulation model	352	Review individually — see parity register
+8.1.4	Portal view > Automatic model creation	353	Review individually — see parity register
+8.1.5	Portal view > Diagnostics & visualization	354	Review individually — see parity register
+8.1.6	Project > New project ...	354	Review individually — see parity register
+8.1.7	Project > Open...	355	Review individually — see parity register
+8.1.8	Project > Close	356	Review individually — see parity register
+8.1.9	Project > Save all	356	Review individually — see parity register
+8.1.10	Project > Save as...	356	Review individually — see parity register
+8.1.11	Project > Archive	357	Review individually — see parity register
+8.1.12	Project > Retrieve	357	Review individually — see parity register
+8.1.13	Project > Analysis	358	Review individually — see parity register
+8.1.14	Project > Exit	358	Review individually — see parity register
+8.1.15	Edit > Cut	358	Review individually — see parity register
+8.1.16	Edit > Copy	358	Review individually — see parity register
+8.1.17	Edit > Paste	358	Review individually — see parity register
+8.1.18	Simulation > Initialize	358	Review individually — see parity register
+8.1.19	Simulation > Start	359	Review individually — see parity register
+8.1.20	Simulation > Pause	359	Review individually — see parity register
+8.1.21	Simulation > Single step	359	Review individually — see parity register
+8.1.22	Simulation > Multi step	359	Review individually — see parity register
+8.1.23	Simulation > Exit	359	Review individually — see parity register
+8.1.24	Simulation > Snapshot	359	Review individually — see parity register
+8.1.25	Simulation > Backtracks	359	Review individually — see parity register
+8.1.26	Simulation > Display simulation load	360	Review individually — see parity register
+8.1.27	Window > Tile Horizontally	360	Review individually — see parity register
+8.1.28	Window > Tile Vertically	360	Review individually — see parity register
+8.1.29	Window > Unsplit	360	Review individually — see parity register
+8.1.30	Window > Close all	360	Review individually — see parity register
+8.1.31	Automatic model creation > Instantiate templates	360	Review individually — see parity register
+8.1.32	Automatic modelling > Automated import	360	Review individually — see parity register
+8.1.33	Automatic model creation > Bulk engineering import	360	Review individually — see parity register
+8.1.34	Options > Zoom	361	Review individually — see parity register
+8.1.35	Options > Assign coupling signals	361	Review individually — see parity register
+8.1.36	Options > Properties	361	Review individually — see parity register
+8.1.37	Help > Display help	361	Review individually — see parity register
+8.1.38	Help > About	361	Review individually — see parity register
+8.1.39	Help > SIMIT resources	361	Review individually — see parity register
+8.1.40	CTE > Component > New component	362	Review individually — see parity register
+8.1.41	CTE > Component > Open	362	Review individually — see parity register
+8.1.42	CTE > Component > Close	362	Review individually — see parity register
+8.1.43	CTE > Component > Save	362	Review individually — see parity register
+8.1.44	CTE > Component > Save as	362	Review individually — see parity register
+8.1.45	CTE > Component > Exit	362	Review individually — see parity register
+8.2	Dialog boxes	363	Review individually — see parity register
+8.2.1	"""Simulation Load"" dialog box"	363	Review individually — see parity register
+8.2.2	"""Properties"" dialog box"	365	Review individually — see parity register
+8.2.3	"""Available backtracks"" dialog box"	365	Review individually — see parity register
+8.2.4	"""PLCSIM Advanced import"" dialog box"	366	Review individually — see parity register
+8.2.5	"""Virtual Controller Import"" dialog box"	367	Review individually — see parity register
+8.2.6	"""STL import"" dialog box"	369	Review individually — see parity register
+8.2.7	"""Importing signal properties"" dialog box"	370	Review individually — see parity register
+8.2.8	"""Exporting signal properties"" dialog box"	373	Review individually — see parity register
+8.2.9	"""Select project"" dialog box"	374	Review individually — see parity register
+8.2.10	"""Instantiate templates"" dialog box"	376	Review individually — see parity register
+8.2.11	"""Bulk engineering import"" dialog box"	377	Review individually — see parity register
+8.2.12	"""Characteristic"" editor"	378	Review individually — see parity register
+8.2.13	"""Find & replace"" dialog box"	378	Review individually — see parity register
+8.2.14	"""Info"" dialog box"	379	Review individually — see parity register
+8.2.15	"""Print"" dialog box"	379	Review individually — see parity register
+8.2.16	"""Instantiate template"" dialog box"	380	Review individually — see parity register
+8.2.17	"""Selection"" dialog box"	380	Review individually — see parity register
+8.2.18	"""Enumeration"" dialog box (CTE)"	381	Review individually — see parity register
+8.2.19	"""Manage components"" dialog box (CTE)"	382	Review individually — see parity register
+8.2.20	"""Connection type"" dialog box (CTE)"	383	Review individually — see parity register

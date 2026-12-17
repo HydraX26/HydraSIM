@@ -1,0 +1,40 @@
+# Two equal-pressure liquid supplies; different temperatures, common medium.
+medium 1000 .001
+medium_details Water 293.15 4200 .6
+step .02
+object Hot PressureBoundary -1 -1 20 60
+object Cold PressureBoundary -1 -1 20 240
+object Heater HeatPipe -1 -1 180 60
+object ColdLine HeatPipe -1 -1 180 240
+object Mixer Connector 2 1 340 150
+object Exchanger AmbientHeatExchanger -1 -1 500 150
+object Vessel Tank 1 1 660 150
+object Meter PipeMeasure -1 -1 820 150
+object Sink PressureBoundary -1 -1 980 150
+object Display TemperatureIndicator -1 -1 660 320
+param Hot Pressure 120000
+param Cold Pressure 120000
+param Hot Temperature 330
+param Cold Temperature 290
+param Heater Conductance .000001
+param Heater Power 1000
+param ColdLine Conductance .000001
+param ColdLine Power 0
+param Exchanger Conductance .000001
+param Exchanger UA 500
+param Exchanger ReservoirTemperature 350
+param Vessel I1Height .8
+param Vessel O1Height .2
+param Vessel InitialTemperature 300
+param Vessel InitialLevel 1
+param Meter Conductance .000001
+param Sink Pressure 101325
+link Hot P Heater A
+link Cold P ColdLine A
+link Heater B Mixer I1
+link ColdLine B Mixer I2
+link Mixer O1 Exchanger A
+link Exchanger B Vessel I1
+link Vessel O1 Meter A
+link Meter B Sink P
+signal Vessel Temperature Display X

@@ -1,0 +1,30 @@
+step 0.05
+object Heading GraphicText -1 -1 30 10
+appearance Heading 420 35 "Controls and graphics - live engineering panel"
+object Switch ControlSwitch -1 -1 40 95
+object Lamp ControlBinaryDisplay -1 -1 260 95
+signal Switch Y Lamp Value
+object Slider ControlSlider -1 -1 40 205
+param Slider Position 25
+param Slider Maximum 200
+object Analog ControlAnalogDisplay -1 -1 260 205
+param Analog Maximum 200
+object Bar ControlBarGraph -1 -1 440 205
+param Bar Maximum 200
+signal Slider Y Analog Value
+signal Slider Y Bar Value
+object DigitalInput ControlDigitalInput -1 -1 40 315
+param DigitalInput Value 12.5
+object Digital ControlDigitalDisplay -1 -1 260 315
+signal DigitalInput Y Digital Value
+object Step ControlStepSwitch -1 -1 40 425
+object Button ControlButton -1 -1 260 425
+object PulseLamp ControlBinaryDisplay -1 -1 440 425
+signal Button Y PulseLamp Value
+object Separator GraphicLine -1 -1 30 505
+appearance Separator 530 15 ""
+object Rectangle GraphicRectangle -1 -1 50 550
+appearance Rectangle 110 50 ""
+param Rectangle Style 1
+object Ellipse GraphicEllipse -1 -1 260 550
+appearance Ellipse 110 50 ""

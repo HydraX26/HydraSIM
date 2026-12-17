@@ -1,0 +1,40 @@
+# Single-liquid commissioning example. SI pressure Pa, flow m3/s, mass kg.
+medium 998.2 .001002
+medium_details Water 293.15 4182 .598
+step .02
+object Supply PressureBoundary -1 -1 20 100
+object Feed Pipe -1 -1 160 100
+object FeedJoint Connector 1 1 300 100
+object InletValve Valve -1 -1 440 100
+object Vessel Tank 2 2 580 100
+object OutletValve Valve -1 -1 740 100
+object OutletJoint Connector 1 1 880 100
+object Meter PipeMeasure -1 -1 1020 100
+object Sink PressureBoundary -1 -1 1160 100
+object Drive AnalogDrive -1 -1 440 10
+object FlowDisplay FlowIndicator -1 -1 1020 230
+object LevelDisplay LevelIndicator -1 -1 580 230
+object MassDisplay WeightIndicator -1 -1 740 230
+param Supply Pressure 130000
+param Sink Pressure 101325
+param Feed Length 4
+param Feed Diameter .075
+param InletValve Kvs 5
+param InletValve Mode 1
+param OutletValve Kvs 6
+param Drive ManualPosition 55
+param Drive TravelTime 3
+param Vessel InitialLevel 1
+param Vessel Height 5
+link Supply P Feed A
+link Feed B FeedJoint I1
+link FeedJoint O1 InletValve A
+link InletValve B Vessel I1
+link Vessel O1 OutletValve A
+link OutletValve B OutletJoint I1
+link OutletJoint O1 Meter A
+link Meter B Sink P
+signal Drive Position InletValve Position
+signal Meter MassFlow FlowDisplay X
+signal Vessel Level LevelDisplay X
+signal Vessel Mass MassDisplay X

@@ -1,0 +1,3 @@
+Symbol,Direction,Type,Address,Object,Field,Role
+FutureCommand,command,bool,40,-,-,3
+FutureFeedback,feedback,int16,40,-,-,4

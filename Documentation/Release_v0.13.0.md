@@ -1,0 +1,18 @@
+# HydraSIM v0.13.0 — Project-first engineering
+
+Baseline: user-supplied v0.12.1. The source solution continues to contain HydraPLANT, HydraDEV and HydraTrace only. The physical solver, component ABI and component C++ behavior are unchanged. Existing maximized startup and Rich Edit C++ assistance remain in place.
+
+## User workflow
+
+1. Open a plant or create one. Insert components from the grouped Components task card (double-click or drag). Selection shows the actual symbol and type information.
+2. In the project tree open Couplings → VirtualPLC (Modbus TCP), or use the PLC task card button. The central editor is available offline. Add/edit/delete tags with symbolic names, PLC-direction selection, type, zero-based register address and model-field binding. Settings configure the project coupling name and local port. Import reads the existing `.hcpl` mapping format; tag names are generated from its target fields.
+3. Save the plant normally; coupling and tag records are in the same `.hplant` file. Compilation validates all tag bindings, register widths and ownership. Compile then Load online. Open coupling editor and Apply to bind the matching paused deployed revision; Listen starts the configured loopback server. Stop discards queued commands and holds accepted values. The PLC task card shows accepted/queued state and supports local test writes. Offline edits never directly change online mappings.
+4. The example `VirtualPLC.hplant` includes seven configured tags. It uses the same native signal/PLC sample from earlier versions. Legacy `.hcpl` files and the online-tools submenu remain available, including mapping import/export and testing.
+
+### Compatibility and known limitations
+
+- New directives `coupling <name> <port>` and `plctag <symbol> <command|feedback> <real32|uint16> <address> <object> <field> <role>` are optional in `.hplant`; old projects still open. Earlier versions will reject new directives. Role numbers follow the ABI: parameter=1, input=3, output=4. Symbol names are ASCII identifiers and unique within this single project coupling. Maximum 256 bound tags. No unbound tags, multiple stations, independent process-image model, drag/drop PLC tags, Siemens hardware-file import or PLCSIM Advanced adapter yet.
+- Inputs/outputs use PLC perspective. PLC inputs are plant outputs (IR); PLC outputs are plant inputs or online-tunable parameters (HR). REAL32 occupies two words; UINT16 occupies one. No remote or real-PLC communication is enabled.
+- Legacy online mapping tools are independent from offline tags and not a substitute for Apply. Reload/reset clears active mappings; reapply before listening. Offline tag metadata is part of the compiled revision artifact, not new machine code or an ABI change.
+- The new category groups and symbols are original graphics; the library still uses one on-disk library root, not the entire SIMIT Basic/User/Global/Project hierarchy. The central coupling editor is an alternate work-area page, not a fully dockable tabbed editor. Most remaining features are tracked in `SIMIT_V2607_Parity.md` and the section index. No new physical components were added.
+- Windows/MSVC and desktop interaction were not executable in the development environment. The existing actual Windows test runner has been extended, but its results must not be inferred from Linux tests. The portable suite was executed against the final portable model/runtime source; all 25 stages passed, including the intentionally failing missing-wire negative control being detected correctly. See current evidence in `TestResults/v0.13-portable/`. No screenshot in this release is represented as actual Windows output.

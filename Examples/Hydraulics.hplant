@@ -1,0 +1,18 @@
+medium 998.2 .001002
+medium_details Water 293.15 4182 .598
+step .01
+object Supply PressureBoundary -1 -1 30 70
+object Feed Pipe -1 -1 180 70
+object Hub Connector 1 2 330 70
+object Transfer Pipe -1 -1 480 30
+object Drain Pipe -1 -1 480 155
+object Vessel Tank 2 1 640 30
+object Sink PressureBoundary -1 -1 640 155
+param Supply Pressure 130000
+param Sink Pressure 101325
+link Supply P Feed A
+link Feed B Hub I1
+link Hub O1 Transfer A
+link Transfer B Vessel I1
+link Hub O2 Drain A
+link Drain B Sink P

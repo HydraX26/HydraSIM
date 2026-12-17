@@ -1,0 +1,14 @@
+step .05
+object Source Constant -1 -1 35 50
+object Sum ADD -1 -1 220 50
+object Ratio DIV -1 -1 220 200
+param Source Value 2
+signal Source Y Ratio X2
+coupling VirtualPLC 1502
+plctag Sum_X1 command real32 0 Sum X1 3
+plctag Sum_X2 command real32 2 Sum X2 3
+plctag Source_Value command real32 4 Source Value 1
+plctag Ratio_X1 command real32 6 Ratio X1 3
+plctag Sum_Y feedback real32 0 Sum Y 4
+plctag Ratio_Y feedback real32 2 Ratio Y 4
+plctag Source_Y feedback real32 4 Source Y 4

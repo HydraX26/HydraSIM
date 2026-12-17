@@ -1,0 +1,18 @@
+step .05
+chart Process
+object CommandA PLCOutputConnector -1 -1 30 55
+appearance CommandA 170 32 ""
+object CommandB PLCOutputConnector -1 -1 30 120
+appearance CommandB 170 32 ""
+object Sum ADD -1 -1 270 70
+place Sum Process
+object Result PLCInputConnector -1 -1 430 85
+appearance Result 170 32 ""
+place Result Process
+signal CommandA Y Sum X1
+signal CommandB Y Sum X2
+signal Sum Y Result X
+coupling VirtualPLC 1502
+plctag CommandA command int16 0 CommandA Value 3
+plctag CommandB command bool 1 CommandB Value 3
+plctag Result feedback int16 0 Result Value 4

@@ -1,0 +1,4960 @@
+{
+  "document": "HYD-AUDIT-0142",
+  "baseline": "HydraSIM v0.14.2 source archive; screenshot build identity unverified",
+  "reference": "Siemens SIMIT Simulation Platform V2607, A5E56259345-AA, July 2026",
+  "source_sha256": "a1c4d8d9d32a6654356e810b29b9fd70b2b1e41d5cc8667348395265b0268e9b",
+  "manual_sha256": "a55b209c1e9cc671da2726646db78be5caa136105f5972173361c02dd3eeb6c9",
+  "status_definitions": {
+    "S": "Source present",
+    "P": "Partial",
+    "M": "Missing",
+    "D": "Observed defect / discrepancy",
+    "X": "Intentional deviation"
+  },
+  "counts": {
+    "Source present": 4,
+    "Missing": 38,
+    "Partial": 75,
+    "Observed defect / discrepancy": 3,
+    "Intentional deviation": 6
+  },
+  "verification": "Static source audit and supplied screenshots; archived portable results inspected, not rerun. No Windows execution.",
+  "sections": [
+    {
+      "id": "01",
+      "title": "Shell, navigation and editor lifecycle",
+      "reference_pages": "25–30, 43–45, 351–361",
+      "source_anchors": "App.cpp:203–218, 269–295, 304–330, 436–444, 878–885; WorkspaceLayout.hpp; NativeChrome.hpp",
+      "priority": "P0 — establish a real reference desktop before adding features.",
+      "features": [
+        {
+          "id": "PAR-01-01",
+          "feature": "Maximized startup",
+          "reference": "25–26",
+          "status": "S",
+          "current": "Starts maximized in WinMain; both supplied captures fill the screen.",
+          "target": "Keep maximize at normal launch; expose version/build ID and project name in caption.",
+          "acceptance": "Cold-launch all three apps from installed path; screenshot and verify maximized.",
+          "v0.15.0_implementation": "Retained maximized Plant/DEV startup; Trace now maximizes. All titles contain release identity. Windows pending.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-02",
+          "feature": "Portal / project entry",
+          "reference": "25–26,351–354",
+          "status": "M",
+          "current": "No portal; starts in chart or blank component page.",
+          "target": "Portal with recent/create/open projects, add coupling/chart, automatic engineering, diagnostics; switch to project view.",
+          "acceptance": "Open new project from portal, add station and chart without menu navigation.",
+          "v0.15.1_implementation": "Native startup portal with actual new/open/examples/project-view actions. Full recent-project/archive lifecycle not implemented.",
+          "v0.15.1_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-03",
+          "feature": "Project / Simulation navigation tabs",
+          "reference": "29–30,43–45",
+          "status": "P",
+          "current": "Two simultaneous tree roots plus Offline/Online/Compare buttons.",
+          "target": "Separate Project and Simulation tree views with blue/offline and amber/online context; optional compare retained.",
+          "acceptance": "Change offline chart while online running; both trees show distinct revisions.",
+          "v0.15.0_implementation": "Project and Simulation context buttons now filter tree roots; Compare keeps both. Actual Windows verification pending.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-04",
+          "feature": "Project tree contents",
+          "reference": "29–30",
+          "status": "P",
+          "current": "Source builds manager, single coupling, charts and monitoring; screenshot shows only Charts.",
+          "target": "Named project root, project manager, Couplings/New, Charts/New, Monitoring, Scripting, Snapshots, Find, Consistency, Start; stable typed node IDs.",
+          "acceptance": "Fresh project must visibly expose tree entries; double-click each supported entry.",
+          "v0.15.0_implementation": "Named project, station settings/tags, chart, monitoring, snapshot, settings, consistency, compile/load action nodes. Still no scripting/archive/search, multiple stations.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-05",
+          "feature": "Tree icons / transparency",
+          "reference": "28–30",
+          "status": "D",
+          "current": "Capture shows conspicuous magenta squares; App creates 16px masked GDI bitmaps (203–215).",
+          "target": "Original per-node vector icon set with correct alpha, DPI variants and disabled state. Diagnose actual executable first.",
+          "acceptance": "No magenta pixels in icon backgrounds at 100/150/200% DPI; selected/disabled icons readable.",
+          "v0.15.0_implementation": "Replaced magenta color key with 32-bit BGRA alpha image list, DPI scaled. Portable alpha test passed; actual icon pixels on Windows pending.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-06",
+          "feature": "Editor bar",
+          "reference": "29",
+          "status": "P",
+          "current": "Chart tabs enumerate all charts; coupling/project booleans replace chart region.",
+          "target": "Document host for open editors only; persistent tabs with dirty marker, close, activate and per-editor tool context.",
+          "acceptance": "Open chart A, B and coupling; close B only; A state preserved.",
+          "v0.15.1_implementation": "Persistent non-chart editor tabs for Project manager, PLC configuration and Portal, plus Charts workspace. Close editor/Ctrl+W; no arbitrary docking or individual closable chart tabs.",
+          "v0.15.1_windows_accepted": false,
+          "v0.15.2_implementation": "Chart tabs can be closed through their context menu and reopened from the navigation tree; model data and viewport remain intact. General editor strip retained. Docking and detached windows still pending.",
+          "v0.15.2_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-07",
+          "feature": "Arbitrary editor split",
+          "reference": "29,36",
+          "status": "P",
+          "current": "Compare splits offline/online charts only.",
+          "target": "Horizontal/vertical editor groups for any chart, coupling, project manager; splitter and focus-driven cards.",
+          "acceptance": "Split coupling and chart, drag a tag across panes, unsplit without edits lost."
+        },
+        {
+          "id": "PAR-01-08",
+          "feature": "Detach / reattach / foreground",
+          "reference": "29",
+          "status": "M",
+          "current": "No detached editor document host.",
+          "target": "Detach editor with its own cards/properties; attach; pin foreground; preserve document identity.",
+          "acceptance": "Detach, edit, reattach, close; no duplicate model or stale selection."
+        },
+        {
+          "id": "PAR-01-09",
+          "feature": "Panel collapse / property view",
+          "reference": "28–29,231",
+          "status": "P",
+          "current": "inspectorShown starts false and tracks selected object; screenshot no bottom inspector.",
+          "target": "Always discoverable bottom Properties/Diagnostics tabs; collapsed state explicit; property groups and splitters.",
+          "acceptance": "Select chart background then component then pin; property pane always shows relevant object.",
+          "v0.15.0_implementation": "Persistent chart properties when no selection; object properties still use existing editor. Collapse/docking/splitter enhancements outstanding.",
+          "v0.15.0_windows_accepted": false,
+          "v0.15.1_implementation": "Properties divider and collapse/restore toggle; height and visibility saved. Native visual behavior pending.",
+          "v0.15.1_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-10",
+          "feature": "Context toolbar and menus",
+          "reference": "28–29,219–222,351–362",
+          "status": "P",
+          "current": "Two rows of text buttons and numerous global menu entries; context() exists.",
+          "target": "Compact icon command groups; per-editor toolbar; context actions near selection; menus as secondary access; keyboard parity.",
+          "acceptance": "Complete create, wire, properties, rename, delete, compile workflow without opening top menus.",
+          "v0.15.0_implementation": "Context commands for tree actions and leaf insertion/open; headings updated, task tabs wrap. Toolbar still largely unchanged.",
+          "v0.15.0_windows_accepted": false,
+          "v0.15.1_implementation": "Chart actions hidden in non-chart/online-only workspaces, editor context menus added. Full toolbar redesign pending.",
+          "v0.15.1_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-11",
+          "feature": "DPI, layout and focus",
+          "reference": "28–29",
+          "status": "P",
+          "current": "Scaled fonts, logical geometry, DPI handler and fixed clamps; Win32 native controls remain visually mixed.",
+          "target": "Shared metrics, explicit min size, overflow, focus/hover/selected/disabled states, native accessibility; restore panel widths and tabs.",
+          "acceptance": "Resize 1280x720 to 4K; test 100/150/200%; no clipped table headers or hidden commands.",
+          "v0.15.0_implementation": "DPI-scaled images recreated on WM_DPICHANGED, wrapping and original layout retained. Windows multi-DPI test pending.",
+          "v0.15.0_windows_accepted": false,
+          "v0.15.1_implementation": "Calculated toolbar wrapping and adjustable properties layout covered by portable tests; DPI desktop verification pending.",
+          "v0.15.1_windows_accepted": false
+        },
+        {
+          "id": "PAR-01-12",
+          "feature": "Workspace identity",
+          "reference": "40–44",
+          "status": "P",
+          "current": "Chart headings differ by mode; shell largely neutral, screenshot indistinct.",
+          "target": "Mode-tinted editor frame, status/revision and runtime indicator; color never sole cue.",
+          "acceptance": "At a glance distinguish editing from monitoring in split and single views.",
+          "v0.15.0_implementation": "Persistent build identifier in all captions; Plant/DEV trace executable location. Rebuild script; no actual Windows run.",
+          "v0.15.0_windows_accepted": false
+        }
+      ]
+    },
+    {
+      "id": "02",
+      "title": "Project manager and storage",
+      "reference_pages": "211–218, 244–245, 354–358",
+      "source_anchors": "App.cpp:339, 436–448, 612–614, 683, 697–705; Model.hpp; Workspace.hpp; Engineering.cpp",
+      "priority": "P0/P1 — make projects self-contained and navigable.",
+      "features": [
+        {
+          "id": "PAR-02-01",
+          "feature": "Project manager central editor",
+          "reference": "211–212",
+          "status": "P",
+          "current": "Grouped ListView of action rows, charts and one coupling.",
+          "target": "Visual project overview of actual objects/folders with double-click, contextual properties, rename and copy.",
+          "acceptance": "Open overview from tree; move chart, observe same item in navigation and editor."
+        },
+        {
+          "id": "PAR-02-02",
+          "feature": "Project identity/location/version",
+          "reference": "212–214",
+          "status": "P",
+          "current": "Path of .hplant and runtime revision; no project metadata structure.",
+          "target": "Stable project ID, displayed folder, editable version and read-only state; distinguish version from compiled hash.",
+          "acceptance": "Save/reopen version and read-only; edits disabled without altering online state.",
+          "v0.15.0_implementation": "Project tree root uses saved filename stem; metadata version/location manager still partial.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-02-03",
+          "feature": "Folder operations",
+          "reference": "212,216",
+          "status": "P",
+          "current": "Chart paths separated by slash; implicit folders, rename declared subtree only.",
+          "target": "First-class empty folders, move/copy/delete/rename subtrees with validation and reference preservation.",
+          "acceptance": "Move empty and populated folders; undo restores paths and references."
+        },
+        {
+          "id": "PAR-02-04",
+          "feature": "Project lifecycle",
+          "reference": "354–357",
+          "status": "P",
+          "current": "New/open/save/save as single plant; dirty guard exists.",
+          "target": "Recent list, close, save all, atomic project manifest and archive/retrieve; dependency resolution.",
+          "acceptance": "Archive with custom type; retrieve on clean installation; compile without external path.",
+          "v0.15.0_implementation": "New returns to offline; canceled Open retains current editor; runtime unchanged.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-02-05",
+          "feature": "Write protection",
+          "reference": "214–216",
+          "status": "M",
+          "current": "No persisted protection for project/chart objects.",
+          "target": "Read-only and write-protection semantics; property and commands respect protection; no DRM.",
+          "acceptance": "Attempt edit, import and drag protected chart; reject with reason."
+        },
+        {
+          "id": "PAR-02-06",
+          "feature": "Chart activation",
+          "reference": "244–245",
+          "status": "M",
+          "current": "No enabled flag in Chart list.",
+          "target": "Activate/deactivate chart/folder; explicit dependent link and tag behavior; exclude inactive elements at compile.",
+          "acceptance": "Disable chart, validate references, compare compiled results, reactivate."
+        },
+        {
+          "id": "PAR-02-07",
+          "feature": "Project settings: time slices",
+          "reference": "212,49–50",
+          "status": "P",
+          "current": "Base dt and per-component rate; media dialog mixes settings.",
+          "target": "Dedicated property groups; eight selectable time slices and sub-slices, multistep count, mode; explicit supported limits.",
+          "acceptance": "Set valid rates and invalid rate; compile test checks schedule and metadata persistence."
+        },
+        {
+          "id": "PAR-02-08",
+          "feature": "Project manager reuse",
+          "reference": "222,253–254",
+          "status": "M",
+          "current": "Single loaded plant; chart template import only.",
+          "target": "Read-only second project browser; copy chart/folder and dependencies with conflict preview.",
+          "acceptance": "Copy a chart from another project; no modification to source; resolve type collision."
+        },
+        {
+          "id": "PAR-02-09",
+          "feature": "Command-line project open/create",
+          "reference": "26–27",
+          "status": "P",
+          "current": "HydraDEV exact path launch; no documented equivalent full project CLI workflow.",
+          "target": "Native --open/--create/--import flags, documented error codes, no licensing arguments.",
+          "acceptance": "Launch with valid and invalid paths; inspect exit code and trace."
+        }
+      ]
+    },
+    {
+      "id": "03",
+      "title": "Chart editing, wiring and properties",
+      "reference_pages": "216–245",
+      "source_anchors": "App.cpp:438–448, 540–553, 610, 683–696, 823–856; PinWiring.hpp; Workspace.hpp; Engineering.cpp; Model.hpp",
+      "priority": "P0 — graphical gestures must be testable on the actual window.",
+      "features": [
+        {
+          "id": "PAR-03-01",
+          "feature": "Insert component",
+          "reference": "219",
+          "status": "S",
+          "current": "Library drag/drop and double-click insertion implemented in source.",
+          "target": "Keep drag from actual tree leaf, preview ghost, position snap, default ID/dimensions; remove need for Add object dialog.",
+          "acceptance": "Drag ADD, Constant and Valve to known positions; save and compare model coordinates."
+        },
+        {
+          "id": "PAR-03-02",
+          "feature": "Move and resize / rotation",
+          "reference": "216–219,221",
+          "status": "P",
+          "current": "Single-object drag, fixed normalized symbol bounds; no persisted general resize/rotation.",
+          "target": "Multi-object dragging, resize handles where allowed; rotate/flip symbol and anchors together; align to grid.",
+          "acceptance": "Move wired component and rotate supported symbol; endpoints remain valid."
+        },
+        {
+          "id": "PAR-03-03",
+          "feature": "Selection / alignment",
+          "reference": "216–222",
+          "status": "P",
+          "current": "Single selectedObject, no selection set in model UI.",
+          "target": "Marquee, Ctrl toggle, Shift range where applicable; group move, alignment, z-order; property mixed state.",
+          "acceptance": "Select three objects, move, undo; unrelated object unchanged."
+        },
+        {
+          "id": "PAR-03-04",
+          "feature": "Copy / cut / paste",
+          "reference": "212,358",
+          "status": "P",
+          "current": "Single copiedObject in process memory; no subgraph clipboard.",
+          "target": "Native clipboard document fragments with dependency list, internal wiring and remapped IDs; cut atomic.",
+          "acceptance": "Copy wired pair across charts; no dangling external references; paste twice, unique IDs."
+        },
+        {
+          "id": "PAR-03-05",
+          "feature": "Pin click and drag wiring",
+          "reference": "221,227–228",
+          "status": "P",
+          "current": "Pin picking and click-click; pending wire cross-chart; Windows PIN scenario unexecuted.",
+          "target": "Pointer changes on valid pin, hover and rubberband preview, click-click and drag-drop, Esc cancel; no explicit wire mode required.",
+          "acceptance": "Actual mouse clicks on visible pins produce persisted edge and correct runtime output; broken edge fails test."
+        },
+        {
+          "id": "PAR-03-06",
+          "feature": "Wire routing / bend handles",
+          "reference": "228",
+          "status": "P",
+          "current": "Calculated orthogonal geometry and remote stubs; no stored route vertices.",
+          "target": "Editable orthogonal routing, bend/segment drag, select hit-tested visible path, keep connections on move.",
+          "acceptance": "Move route segment, save/reopen, delete by clicking visible segment, undo."
+        },
+        {
+          "id": "PAR-03-07",
+          "feature": "Connector superposition",
+          "reference": "229",
+          "status": "M",
+          "current": "No overlap binding mode.",
+          "target": "Support documented implicit visual contact semantics or deliberate explicit-only alternative; distinguish move-detaches behavior.",
+          "acceptance": "Overlap same typed pins, move apart; reject incompatible types."
+        },
+        {
+          "id": "PAR-03-08",
+          "feature": "Implicit and global connections",
+          "reference": "221,230",
+          "status": "P",
+          "current": "Cross-chart explicit link and automatic stub; no global named connector / hidden implicit property.",
+          "target": "Named logical signal graph, show/hide pin, source/name picker, separate topology connectors.",
+          "acceptance": "Connect same named global tags across charts; navigate source; prevent conflicting drivers."
+        },
+        {
+          "id": "PAR-03-09",
+          "feature": "Standalone I/O connectors",
+          "reference": "220,222,191–194",
+          "status": "M",
+          "current": "PLC tag labels are attached to a bound pin; no independent chart object.",
+          "target": "Movable Input/Output connector referencing stable coupling/tag ID, actual wire to component; unbound tags allowed.",
+          "acceptance": "Shift-drag tag to blank chart, move connector, wire it, compile and exchange actual values."
+        },
+        {
+          "id": "PAR-03-10",
+          "feature": "Link view of component",
+          "reference": "219,223–225",
+          "status": "P",
+          "current": "Basic/link/window shape metadata and cross-chart stubs.",
+          "target": "Additional movable views of same object (Ctrl+Shift drag); no extra runtime instance.",
+          "acceptance": "Create second view; both update from same runtime field; delete view only."
+        },
+        {
+          "id": "PAR-03-11",
+          "feature": "Inline connector values",
+          "reference": "219,230–231",
+          "status": "P",
+          "current": "Inspector/parameter dialog and online values; no complete inline value editing.",
+          "target": "Double-click eligible value, typed edit and unit, show source/lock; offline input default vs online override.",
+          "acceptance": "Set unconnected input default on canvas; save and compile; invalid value rejected."
+        },
+        {
+          "id": "PAR-03-12",
+          "feature": "Property groups and visibility",
+          "reference": "231–238",
+          "status": "P",
+          "current": "Flat Name/Value/Unit/Source/Access table, dialog edits, hidden without selection.",
+          "target": "General, dimensions, inputs, outputs, parameters, states, diagnostics and graphic tabs; visibility toggles and enum dropdowns.",
+          "acceptance": "Select input then param; choose enum, edit unit-aware default, verify undo."
+        },
+        {
+          "id": "PAR-03-13",
+          "feature": "Component diagnostics",
+          "reference": "238",
+          "status": "P",
+          "current": "Trace exceptions; no object-linked diagnostic panel/marker across all cases.",
+          "target": "Structured error object ID/field/revision, marker and double-click navigation to offending instance.",
+          "acceptance": "Invalid connection/failed compile shows target; select error highlights object."
+        },
+        {
+          "id": "PAR-03-14",
+          "feature": "Chart print",
+          "reference": "243–244,379",
+          "status": "M",
+          "current": "No chart print command or export surface.",
+          "target": "Print preview, page size, scale, legend, vector export; no fake screenshot print.",
+          "acceptance": "Print two-page chart to PDF, visible full route/labels."
+        }
+      ]
+    },
+    {
+      "id": "04",
+      "title": "Couplings, stations and tag database",
+      "reference_pages": "61–68,110–120,148–157,170–204",
+      "source_anchors": "Model.hpp; Model.cpp:66–112; Coupling.hpp/.cpp; ModbusServer.cpp; Runtime.cpp:45–52; App.cpp:341, 614–630",
+      "priority": "P0 — decouple engineering declarations from transport and model target.",
+      "features": [
+        {
+          "id": "PAR-04-01",
+          "feature": "Create coupling from tree",
+          "reference": "63–66,113",
+          "status": "P",
+          "current": "One hardcoded VirtualPLC property pair; no independent creation workflow.",
+          "target": "Couplings folder and New coupling type picker; one editor per named instance; only usable adapters offered.",
+          "acceptance": "Create two local station couplings before any chart; names and settings survive save."
+        },
+        {
+          "id": "PAR-04-02",
+          "feature": "Coupling editor layout",
+          "reference": "64–66",
+          "status": "P",
+          "current": "Central grouped ListView with Add/Edit/Delete/Settings/Import/Apply/Listen; screenshot not showing it.",
+          "target": "Separate PLC Inputs and Outputs grids, optional DB tab, property pane, per-editor command icons, live/offline states.",
+          "acceptance": "Open coupling by double-click and see editable tables; no dependency on compile."
+        },
+        {
+          "id": "PAR-04-03",
+          "feature": "Controller perspective",
+          "reference": "171–172",
+          "status": "S",
+          "current": "Direction command/feedback with Inputs=feedback and Outputs=command labels.",
+          "target": "Retain controller perspective; UI names and connector polarity consistent; transport direction separate.",
+          "acceptance": "Trace PLC Q to model input and model output to PLC I; verify both labels and values."
+        },
+        {
+          "id": "PAR-04-04",
+          "feature": "Independent tag declaration",
+          "reference": "171–172",
+          "status": "P",
+          "current": "Unassigned tag sentinel '-'; activation rejects any unbound tag.",
+          "target": "Stable TagId/StationId independent of model links, default values and explicit unused/disabled policy.",
+          "acceptance": "Declare unassigned signals, bind some; inactive/unbound policy visible; no accidental write."
+        },
+        {
+          "id": "PAR-04-05",
+          "feature": "Symbol and address namespace",
+          "reference": "172–173,198",
+          "status": "P",
+          "current": "Unique symbol within single plant coupling; Modbus HR/IR integer address.",
+          "target": "Qualified source + symbolic name; typed protocol address, normalized aliases and identity stable across rename.",
+          "acceptance": "Same symbol in two stations allowed; duplicates within station rejected."
+        },
+        {
+          "id": "PAR-04-06",
+          "feature": "Signal metadata",
+          "reference": "64–66,172–176",
+          "status": "P",
+          "current": "Symbol and mapping only, no comment, default, quality, scaling or device fields.",
+          "target": "Columns and properties: comment, address, data type, default, units, quality, actual/forced value, target refs.",
+          "acceptance": "Edit comment/default in grid; save, export and reimport unchanged."
+        },
+        {
+          "id": "PAR-04-07",
+          "feature": "Data types / process image",
+          "reference": "176–178",
+          "status": "P",
+          "current": "BOOL as register, INT16, UINT16, REAL32; model fields double.",
+          "target": "Typed binary/integer/analog signal bus, BYTE/WORD/DWORD/DINT/LINT/LREAL etc with exact representation; capability validation.",
+          "acceptance": "Test min/max, precision, endian, bit addressing and invalid conversion; no silent double truncation."
+        },
+        {
+          "id": "PAR-04-08",
+          "feature": "Bit split/combine",
+          "reference": "195–196",
+          "status": "M",
+          "current": "Register-based scalar mapping; no bit field editor.",
+          "target": "Bit/byte/word assembly, overlapping region rules, visible split/combine and readback semantics.",
+          "acceptance": "Roundtrip known bit pattern, reject overlapping write ownership."
+        },
+        {
+          "id": "PAR-04-09",
+          "feature": "Sorting and filtering",
+          "reference": "172–173",
+          "status": "P",
+          "current": "One search string plus column sort.",
+          "target": "Independent filters by each column with reset; typed dropdown filters, multi-select and stable identities.",
+          "acceptance": "Filter by type and address concurrently; delete selected rows only; reset restores all."
+        },
+        {
+          "id": "PAR-04-10",
+          "feature": "Tag import/export",
+          "reference": "181–190",
+          "status": "P",
+          "current": "Native Hydra CSV, legacy .hcpl; no TIA format.",
+          "target": "Preview import; explicit merge/update/replace, row errors, export properties. Add TIA XLSX/STEP7 formats only after fixture validation.",
+          "acceptance": "Import valid/invalid CSV and actual vendor export sample; rollback on malformed input."
+        },
+        {
+          "id": "PAR-04-11",
+          "feature": "Scaling / raw conversion",
+          "reference": "178–181,199–201",
+          "status": "M",
+          "current": "No engineering/raw range transform on Mapping.",
+          "target": "Bidirectional scaling, saturation/limit policies, degenerate range validation and online changes isolated.",
+          "acceptance": "Test 0/50/100% scale, negative range, clamp and roundtrip."
+        },
+        {
+          "id": "PAR-04-12",
+          "feature": "Preassign defaults",
+          "reference": "197",
+          "status": "P",
+          "current": "Default model values, not tag-specific.",
+          "target": "Tag defaults on initialize and disabled/disconnected state, documented startup transfer.",
+          "acceptance": "Start without connected client; feedback and command default predictable."
+        },
+        {
+          "id": "PAR-04-13",
+          "feature": "Fixation / forcing",
+          "reference": "173–175,198",
+          "status": "P",
+          "current": "Manual input override only paused, unconnected and not PLC-driven; no tag fixation.",
+          "target": "Per-tag fixation with pending/accepted quality, release to source; never force real PLC.",
+          "acceptance": "Fix command while virtual client writes; release restores documented latest source; log events."
+        },
+        {
+          "id": "PAR-04-14",
+          "feature": "Readback and string",
+          "reference": "202–204",
+          "status": "M",
+          "current": "Scalar registers only.",
+          "target": "String and readback where adapter supports, explicit capability matrix and errors.",
+          "acceptance": "Unsupported type cannot be configured; supported adapter readback tested."
+        },
+        {
+          "id": "PAR-04-15",
+          "feature": "Tag to chart binding",
+          "reference": "191–194,220",
+          "status": "P",
+          "current": "Direct drag to compatible pin; single target, confirm reassignment.",
+          "target": "Separate tag and endpoint graph, fan-out command read, single feedback writer, controls/trends bindings and crossrefs.",
+          "acceptance": "Drag one Q tag to two model inputs; route feedback; conflicting output rejected."
+        },
+        {
+          "id": "PAR-04-16",
+          "feature": "Activation/deactivation",
+          "reference": "66–67",
+          "status": "P",
+          "current": "Apply/listen/stop runtime coupling, no saved per-coupling enabled flag.",
+          "target": "Persist activation, explicit unassigned adapter and quality; inactive signals searchable not driven.",
+          "acceptance": "Disable station and compile; active others unchanged; re-enable."
+        },
+        {
+          "id": "PAR-04-17",
+          "feature": "Transport lifecycle/quality",
+          "reference": "61–63,126",
+          "status": "P",
+          "current": "Loopback Modbus single client, request counters, rollback, idle connection fix.",
+          "target": "Adapter health, reconnect, timeouts, last value age, configurable safe simulation-only disconnect behavior; status in tree.",
+          "acceptance": "Disconnect virtual client, inspect stale quality, reconnect and verify no stale command replay."
+        }
+      ]
+    },
+    {
+      "id": "05",
+      "title": "Virtual controller adapters and timing",
+      "reference_pages": "70–170, 205–208,45–59",
+      "source_anchors": "Coupling.hpp; ModbusServer.cpp; Runtime.hpp/.cpp; HydraABI.hpp; NativeBuild.cpp",
+      "priority": "P0 for adapter contract; P1/P2 for vendor integrations. No real hardware.",
+      "features": [
+        {
+          "id": "PAR-05-01",
+          "feature": "Multiple virtual stations",
+          "reference": "70–71,110–116",
+          "status": "M",
+          "current": "One CouplingBank and one ModbusServer per runtime, one couplingName/port.",
+          "target": "Multiple independent station IDs/process images, per-adapter config and lifecycle; isolate conflicts and errors.",
+          "acceptance": "Run two local virtual partners at distinct endpoints, verify no cross-station bleed."
+        },
+        {
+          "id": "PAR-05-02",
+          "feature": "PLCSIM Advanced",
+          "reference": "110–117,366",
+          "status": "M",
+          "current": "No Siemens SDK adapter; Modbus is not PLCSIM.",
+          "target": "Use installed supported native SDK; discover instances, select station, connect/disconnect and read/write I/O; no unsupported emulation.",
+          "acceptance": "Licensed local PLCSIM Advanced instance executes actual PLC program, exchanges Q/I, reports failure when SDK absent."
+        },
+        {
+          "id": "PAR-05-03",
+          "feature": "HWCNExport / station import",
+          "reference": "68–69,113–115",
+          "status": "M",
+          "current": "No hardware-export parser.",
+          "target": "Import documented XML station/tag metadata from exported project, selection and preview; no hardware connection.",
+          "acceptance": "Import actual sample XML with two virtual stations; invalid file atomic reject."
+        },
+        {
+          "id": "PAR-05-04",
+          "feature": "PLCSIM classic",
+          "reference": "118–120",
+          "status": "M",
+          "current": "No adapter.",
+          "target": "Investigate supported native API availability, compatibility and licensing; separately certify.",
+          "acceptance": "Actual supported simulator exchange; otherwise mark unavailable."
+        },
+        {
+          "id": "PAR-05-05",
+          "feature": "Virtual Controller",
+          "reference": "70–109",
+          "status": "X",
+          "current": "No S7 CPU emulator or MC7 execution.",
+          "target": "Do not clone proprietary instruction execution; optional external virtual controller adapter only when supported.",
+          "acceptance": "Capability assessment; no claim to run Siemens CPU binaries independently."
+        },
+        {
+          "id": "PAR-05-06",
+          "feature": "OPC UA client/server",
+          "reference": "134–146",
+          "status": "M",
+          "current": "No OPC adapter.",
+          "target": "Native open-source communication dependency allowed; isolated virtual endpoint, certificates, typed nodes, subscription quality.",
+          "acceptance": "Local test server/client, certificate validation, disconnect and reconnection."
+        },
+        {
+          "id": "PAR-05-07",
+          "feature": "OPC DA client/server",
+          "reference": "121–133",
+          "status": "M",
+          "current": "No COM OPC adapter.",
+          "target": "Legacy virtual-only feasibility; explicit dependency and security constraints.",
+          "acceptance": "Actual local COM endpoint interoperability if approved; otherwise capability unavailable."
+        },
+        {
+          "id": "PAR-05-08",
+          "feature": "Shared memory",
+          "reference": "148–157",
+          "status": "M",
+          "current": "No SHM coupling.",
+          "target": "Versioned shared memory ABI, bounds, ownership, freshness and synchronization, import/export.",
+          "acceptance": "Two processes exchange typed data; malformed layout rejected."
+        },
+        {
+          "id": "PAR-05-09",
+          "feature": "TableReader",
+          "reference": "170–171",
+          "status": "M",
+          "current": "No replay coupling.",
+          "target": "CSV time-series replay at simulation time with interpolation/hold policy; optional XLSX parser only if approved.",
+          "acceptance": "Replay known time series, step and restore; deterministic output."
+        },
+        {
+          "id": "PAR-05-10",
+          "feature": "External co-simulation",
+          "reference": "142–146,158–169",
+          "status": "M",
+          "current": "No gPROMS, Plant Simulation or MCD adapters.",
+          "target": "Evaluate documented vendor interfaces; generic adapter boundary first; no stub advertised as working.",
+          "acceptance": "Real partner integration and license/dependency evidence for each."
+        },
+        {
+          "id": "PAR-05-11",
+          "feature": "Virtual device faults",
+          "reference": "205–208",
+          "status": "M",
+          "current": "Input override, no device/group fault model.",
+          "target": "Simulated station/channel loss, quality and substitute signals; no physical bus/hardware.",
+          "acceptance": "Inject virtual device failure, verify controller input/status and recovery."
+        },
+        {
+          "id": "PAR-05-12",
+          "feature": "Distributed simulation",
+          "reference": "52–60,95–101,116–117",
+          "status": "M",
+          "current": "Single process runtime and local listener.",
+          "target": "Later isolated worker coordination, deterministic revision identity and timeout policy; no automatic firewall changes.",
+          "acceptance": "Two isolated simulated workers, synchronized stop and recovery; verify no real-plant route."
+        }
+      ]
+    },
+    {
+      "id": "06",
+      "title": "Simulation state, time and runtime controls",
+      "reference_pages": "38–51, 358–360,363–366",
+      "source_anchors": "Runtime.hpp/.cpp; HydraABI.hpp; NativeBuild.cpp; Generate.cpp; App.cpp:482–487, 663–675,705–710",
+      "priority": "P1 — preserve native runtime; complete operator workflow.",
+      "features": [
+        {
+          "id": "PAR-06-01",
+          "feature": "Initialize / start / pause / exit",
+          "reference": "38–40",
+          "status": "P",
+          "current": "Compile/load/start/pause/step/reset; no equivalent explicit unload/exit workflow.",
+          "target": "Initialize prepares paused revision; Start/Pause toggle; Exit unloads runtime and closes online editors; maintain explicit compile/load.",
+          "acceptance": "Run all state transitions; invalid actions disabled; exit clears coupling."
+        },
+        {
+          "id": "PAR-06-02",
+          "feature": "Single / multi step",
+          "reference": "40,359",
+          "status": "P",
+          "current": "Single step; no configurable multistep sequence.",
+          "target": "F12 single, Shift+F12 N steps when paused, cancel and stop on first failure.",
+          "acceptance": "Execute 10 steps of known dt; time and count exact; failed step stops."
+        },
+        {
+          "id": "PAR-06-03",
+          "feature": "Prepare / activate changes",
+          "reference": "43–45",
+          "status": "P",
+          "current": "Native BuildArtifact compile and load, state migration by field identity.",
+          "target": "Expose prepare/activate lifecycle with revision diff and migration report, stale build protection.",
+          "acceptance": "Edit running chart, compile, activate; compatible state retained, incompatible listed."
+        },
+        {
+          "id": "PAR-06-04",
+          "feature": "Runtime speed factor",
+          "reference": "50–51",
+          "status": "M",
+          "current": "Worker wall pacing based on dt, no factor selection.",
+          "target": "Dropdown factors bounded by measured scheduler capability; virtual time remains correct.",
+          "acceptance": "Run 0.5x and 2x; verify simulated steps, actual pacing and timeout behavior."
+        },
+        {
+          "id": "PAR-06-05",
+          "feature": "Scheduling modes",
+          "reference": "45–49",
+          "status": "P",
+          "current": "Queued cycle boundary I/O, no explicit asynchronous/synchronous/isochronous selector.",
+          "target": "Capability-gated modes, phase contract, timeout/failure handling; never label simple buffering isochronous.",
+          "acceptance": "Fake deterministic virtual peer handshake tests; real adapter required before claiming sync."
+        },
+        {
+          "id": "PAR-06-06",
+          "feature": "Time slices / sub-slices",
+          "reference": "49–50",
+          "status": "P",
+          "current": "Base dt, rate integer; physics runs base tick.",
+          "target": "Eight project-defined time slices, per chart/component/coupling, optional A–H execution partitions; dependency constraints.",
+          "acceptance": "Trace 3 rates over 100 ticks, verify counts and actual elapsed simulation time."
+        },
+        {
+          "id": "PAR-06-07",
+          "feature": "Load display and profiling",
+          "reference": "41–43,363–365",
+          "status": "P",
+          "current": "Last/max cycle ms, cycles and overruns; not eight-slice breakdown.",
+          "target": "Smooth load indicator plus details by component/solver/coupling and slice, no artificial percentages.",
+          "acceptance": "Inject slow component and adapter; measured category timing and overrun trace."
+        },
+        {
+          "id": "PAR-06-08",
+          "feature": "Timeout policy",
+          "reference": "51",
+          "status": "P",
+          "current": "Socket handling, worker pause on deadline; no coherent configuration.",
+          "target": "Project-level connection/build/step timeouts with diagnostics, cancellation and reset; no registry dependency.",
+          "acceptance": "Hang test partner; stop promptly, preserve accepted state, clear fault."
+        },
+        {
+          "id": "PAR-06-09",
+          "feature": "Snapshot management",
+          "reference": "41,359,365–366",
+          "status": "P",
+          "current": "Named in-memory snapshots, paused capture/restore, same revision, max eight.",
+          "target": "Persistent snapshot list, rename/folders/delete, explicit revision/ABI validation, external PLC state caveat.",
+          "acceptance": "Capture, close, reopen exact revision, restore and replay; incompatible snapshot rejected."
+        },
+        {
+          "id": "PAR-06-10",
+          "feature": "Backtracks",
+          "reference": "212,365–366",
+          "status": "M",
+          "current": "No rolling snapshot history.",
+          "target": "Bounded ring of accepted runtime checkpoints, restore and convert to snapshot.",
+          "acceptance": "Backtrack to prior tick and reproduce accepted values; memory limit enforced."
+        }
+      ]
+    },
+    {
+      "id": "07",
+      "title": "Library task cards and reusable objects",
+      "reference_pages": "223–226,246–262",
+      "source_anchors": "App.cpp:280,290–296,336–337,540–553,655–661; Model.cpp:66; VisualModel.hpp; Libraries/",
+      "priority": "P0 for real library hierarchy; P1 for macros and controls.",
+      "features": [
+        {
+          "id": "PAR-07-01",
+          "feature": "Components tree hierarchy",
+          "reference": "246–248",
+          "status": "D",
+          "current": "Grouped ListView + scope combo; actual capture shows flat list, truncated Library column.",
+          "target": "Actual tree/accordion roots Basic, User, Global, Project; category/subcategory nodes, original icons, collapse persists.",
+          "acceptance": "Visible root hierarchy on cold launch; expand AnalogBasic, drag ADD, preserve collapse after refresh.",
+          "v0.15.0_implementation": "Replaced grouped list with actual TreeView root/category/type nodes. Used-in-project remains a reference filter, not project-local storage.",
+          "v0.15.0_windows_accepted": false,
+          "v0.15.2_implementation": "Project components root now represents actual sidecar definitions rather than used-type references; local same-name definitions shadow shared ones.",
+          "v0.15.2_windows_accepted": false
+        },
+        {
+          "id": "PAR-07-02",
+          "feature": "Basic library completeness",
+          "reference": "246–248;32–34",
+          "status": "P",
+          "current": "29 definitions across nine categories; manual refers to separate Basic Library reference.",
+          "target": "Inventory core nonphysical arithmetic/logic/timing/conversion/connection/control types; implement one-by-one from separate reference; no claimed complete catalog.",
+          "acceptance": "Each type has editable source, default test and symbol; catalog gap list reviewed against Basic Library manual when obtained."
+        },
+        {
+          "id": "PAR-07-03",
+          "feature": "User library directories",
+          "reference": "247",
+          "status": "P",
+          "current": "User is fallback category under shared Libraries recursive loader.",
+          "target": "Mount arbitrary user library roots, add/remove/rescan, persist locations, errors by root.",
+          "acceptance": "Mount two folders, reopen, resolve duplicate type ID explicitly.",
+          "v0.15.0_implementation": "User root and directory category labels only; independent mounted libraries still missing.",
+          "v0.15.0_windows_accepted": false,
+          "v0.15.2_implementation": "New components publish into Libraries/User; legacy custom directories remain discoverable. Arbitrary external directory mounting and persistence still pending.",
+          "v0.15.2_windows_accepted": false
+        },
+        {
+          "id": "PAR-07-04",
+          "feature": "Global library",
+          "reference": "247",
+          "status": "P",
+          "current": "Global inferred from folder name, shared root.",
+          "target": "Dedicated global store, explicit publish destination and versioning.",
+          "acceptance": "Publish to global, open different project, type available.",
+          "v0.15.0_implementation": "Global root represented, same shared library directory classification remains.",
+          "v0.15.0_windows_accepted": false,
+          "v0.15.2_implementation": "Explicit Global publish command and distinct Libraries/Global storage. Existing types stay at their original locations; qualified identity/versioning pending.",
+          "v0.15.2_windows_accepted": false
+        },
+        {
+          "id": "PAR-07-05",
+          "feature": "Project library",
+          "reference": "247",
+          "status": "P",
+          "current": "Used in project filters referenced types, not local storage.",
+          "target": "Project-contained definitions/source/assets, version and dependency lock, archive/retrieve.",
+          "acceptance": "Open project on clean machine; all referenced custom types present and compile.",
+          "v0.15.0_implementation": "Used-in-project reference view tracks referenced types. No project-local library storage/archival.",
+          "v0.15.0_windows_accepted": false,
+          "v0.15.2_implementation": "Per-plant .hplant.library sidecar with editable metadata/source, copy one/all used types, local precedence, Save As cloning, overwrite protection, exact local publishing target. Portable test compiles local override to 16 vs shared 14. Archive/retrieve, dependency lock, arbitrary additional assets and Windows acceptance pending.",
+          "v0.15.2_windows_accepted": false
+        },
+        {
+          "id": "PAR-07-06",
+          "feature": "Type identity / versions",
+          "reference": "247–248",
+          "status": "P",
+          "current": "Definition name/version, duplicate names rejected globally; no UID.",
+          "target": "Stable type UUID, version/hash, qualified library identity, resolve collisions and migration.",
+          "acceptance": "Two types same display name, different IDs; old project remains pinned.",
+          "v0.15.2_implementation": "Local definitions take precedence for the current plant; no automatic replacement of existing project copies. No stable UID or qualified coexistence of duplicate type names yet.",
+          "v0.15.2_windows_accepted": false
+        },
+        {
+          "id": "PAR-07-07",
+          "feature": "Preview and metadata",
+          "reference": "247–248",
+          "status": "P",
+          "current": "Direct2D actual basic symbol, name/version/category and counts; screenshot absent.",
+          "target": "Persistent preview with actual graphic, description, library, UID and simulation tag count; preview not clipped.",
+          "acceptance": "Select Valve then ADD; preview matches placed instance and metadata.",
+          "v0.15.0_implementation": "Preview follows selected leaf; existing symbol/name/version/category information. UID and metadata completeness still pending.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-07-08",
+          "feature": "Library context actions",
+          "reference": "247",
+          "status": "P",
+          "current": "Open in HydraDEV; no full copy/move/manage tree.",
+          "target": "New, open, duplicate, move/copy between scopes, refresh, remove mount, dependency warning; basic editable by policy.",
+          "acceptance": "Duplicate type into project, edit without changing original, publish and drag.",
+          "v0.15.0_implementation": "Native tree leaf context, drag/double-click insertion and open editable source, refresh. Actual Windows test pending.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-07-09",
+          "feature": "Controls task card",
+          "reference": "248–249,33–34",
+          "status": "M",
+          "current": "VisualShape control only inside component, no standalone chart control objects.",
+          "target": "Display: binary, analog, digital, bar. Input: pushbutton, image button, switch, image switch, step switch, image step, digital input, slider. Other: isolator/action.",
+          "acceptance": "Each control inserted and connected; input changes runtime, display updates, state restrictions enforced.",
+          "v0.15.3_implementation_status": "Partial",
+          "v0.15.3_windows_accepted": false,
+          "v0.15.3_implementation": "Four display and five input types in native Controls tree, insertion and pin wiring; portable generated module verifies propagation, switch and pulse. Image controls, isolator/action and continuous drag remain."
+        },
+        {
+          "id": "PAR-07-10",
+          "feature": "Graphic task card",
+          "reference": "251,34–35,240–243",
+          "status": "M",
+          "current": "Component symbol primitives; no independent chart graphics.",
+          "target": "Text, line, rectangle, ellipse, polyline, ellipse arc, Bezier, image where supported; style, z-order, animation bindings.",
+          "acceptance": "Draw/edit each type, bind animation, save and reopen; online updates without model mutation.",
+          "v0.15.3_implementation_status": "Partial",
+          "v0.15.3_windows_accepted": false,
+          "v0.15.3_implementation": "Text, line, rectangle and ellipse in Graphic tree; editable instance dimensions/text/style, saved appearance and template/undo support. Free-form shapes, handles, z-order and general animations remain."
+        },
+        {
+          "id": "PAR-07-11",
+          "feature": "Signals task card",
+          "reference": "255",
+          "status": "P",
+          "current": "Two-column Signal/Value, offline tag list and drop onto pin.",
+          "target": "Source/name/comment/address filters, origin/signal type/data type selectors, reset, result list, metadata info; drag to controls/connectors/trends.",
+          "acceptance": "Filter actual component and PLC signal; Shift drag connector, plain drag control."
+        },
+        {
+          "id": "PAR-07-12",
+          "feature": "Macros task card/editor",
+          "reference": "250,256–262",
+          "status": "M",
+          "current": "Chart template copies, no reusable macro type.",
+          "target": "User/global/project macro storage; chart editor with left/right exposed port sheet bars; instance parameter definitions and compiled expansion. No nested macros for reference parity.",
+          "acceptance": "Build two-input macro, place twice, wire both; verify separate state; disallow nested macro and prohibited controls."
+        },
+        {
+          "id": "PAR-07-13",
+          "feature": "Templates task card",
+          "reference": "252,265–272",
+          "status": "P",
+          "current": "Export/import .htpl copies with prefix and version check.",
+          "target": "User/project templates, placeholders, substitutions, preview and instantiation from table/model; separate macros.",
+          "acceptance": "Instantiate 10 rows of template with deterministic names and bindings; atomic error handling."
+        },
+        {
+          "id": "PAR-07-14",
+          "feature": "Projects task card",
+          "reference": "253–254",
+          "status": "M",
+          "current": "Project tab has actions for current project; no external project browser.",
+          "target": "Open another project read-only, navigate folders, copy chart/folder to current project.",
+          "acceptance": "Copy chart with dependencies and collision preview; original unchanged."
+        }
+      ]
+    },
+    {
+      "id": "08",
+      "title": "HydraDEV component authoring",
+      "reference_pages": "353,362,381–383; CHEMBASIC reference",
+      "source_anchors": "App.cpp:276,290,456–475,599–602,646–661,856–857; SourceEditor.hpp; SourceTools.hpp; VisualModel.hpp/.cpp; Engineering.hpp",
+      "priority": "P0/P1 — integrated editor, not an empty list and modal workflow.",
+      "features": [
+        {
+          "id": "PAR-08-01",
+          "feature": "Manage components at startup",
+          "reference": "382",
+          "status": "P",
+          "current": "Blank page plus New/Open/Edit library wizard; source screenshot shows empty variables table.",
+          "target": "Startup Manage Components view with browse/search recent and library roots, create/open/duplicate, optional always-show setting.",
+          "acceptance": "Start DEV; open supplied ADD with two inputs, output and code in two clicks; create type via wizard."
+        },
+        {
+          "id": "PAR-08-02",
+          "feature": "Component navigation tree",
+          "reference": "362,382–383",
+          "status": "P",
+          "current": "Flat seven-row LISTBOX, one component document.",
+          "target": "Tree with General, interface (inputs/outputs/parameters/state/enums/connection types), behavior, symbols/windows, tests/build outputs; multiple editor tabs.",
+          "acceptance": "Expand interface, select outputs, open behavior, switch component without data loss.",
+          "v0.15.0_implementation": "Native TreeView root and seven editor leaves; page buffers retained. Windows acceptance pending.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-08-03",
+          "feature": "General metadata and dimensions",
+          "reference": "382–383; CTE reference needed",
+          "status": "P",
+          "current": "Definition name/kind/version/source, dimensions and rate; flat properties modal.",
+          "target": "Structured General editor, library destination, UID, comment, unit/default/range metadata and dimension preview.",
+          "acceptance": "Create variable-dimension type, invalid min/default/max rejected inline."
+        },
+        {
+          "id": "PAR-08-04",
+          "feature": "Variables and connector roles",
+          "reference": "381–383",
+          "status": "P",
+          "current": "Single role column with scalar double defaults; modal add/edit; no type system.",
+          "target": "Separate grids or groups, typed roles and data types via dropdown; add row, inline editor, reorder; connection constraints.",
+          "acceptance": "Add Boolean/analog/integer fields and parameter, change order, compile; invalid name and type rejected."
+        },
+        {
+          "id": "PAR-08-05",
+          "feature": "Enumerations",
+          "reference": "381",
+          "status": "P",
+          "current": "choices vector, online numeric index, dialog parameter choices.",
+          "target": "Dedicated enumeration editor with names/codes/default, dropdown wherever used, stable mapping across reorder.",
+          "acceptance": "Create enumeration, select default and tune online, reject invalid code in runtime."
+        },
+        {
+          "id": "PAR-08-06",
+          "feature": "Custom connection types",
+          "reference": "383",
+          "status": "M",
+          "current": "Physical categories plus scalar signal fields; no arbitrary typed bundle definition.",
+          "target": "Named connection schema with typed signals, direction/multiplicity, editor, compatibility validator; no physical hardware.",
+          "acceptance": "Define two-field virtual interface; connect compatible endpoints, reject mismatched schemas."
+        },
+        {
+          "id": "PAR-08-07",
+          "feature": "Syntax highlighting",
+          "reference": "Hydra extension; CTE manual required",
+          "status": "P",
+          "current": "RichEdit50W and lexical colorizer of visible text in SourceEditor.hpp.",
+          "target": "Keep C++ editor; robust lexer comments/raw strings/preprocessor, line numbers, current line, indent and undo, theme.",
+          "acceptance": "Open supplied source; highlight tokens correctly after scrolling/editing; preserve selection and undo."
+        },
+        {
+          "id": "PAR-08-08",
+          "feature": "Context completion / IntelliSense",
+          "reference": "Hydra extension; CTE manual required",
+          "status": "P",
+          "current": "Metadata-aware suggestions and identifier replacement; not semantic compiler engine.",
+          "target": "Symbol completion from component/SDK, signature help, type navigation; later compiler-backed optional native integration respecting dependency policy.",
+          "acceptance": "Type ctx./parameter prefix, select suggestion; no completion in comment; invalid symbols reported."
+        },
+        {
+          "id": "PAR-08-09",
+          "feature": "Compiler diagnostics / navigation",
+          "reference": "238; Hydra extension",
+          "status": "P",
+          "current": "Build async and Trace, source find/goto; no integrated error list with full compiler mapping.",
+          "target": "Parse file/line/column/severity, map generated source to original, double-click error, squiggle where reliable.",
+          "acceptance": "Introduce syntax error, compile, click exact original line, fix and recompile."
+        },
+        {
+          "id": "PAR-08-10",
+          "feature": "Symbol designer",
+          "reference": "223–225; CTE manual required",
+          "status": "P",
+          "current": "Normalized primitive metadata; dialog add/edit and drag/Shift resize preview, anchors.",
+          "target": "Canvas palette, selection handles, snap, zoom, z-order, color picker, line/fill styles, undo, live preview, visual anchor editor.",
+          "acceptance": "Draw and move shapes, set pin anchor, save/reopen, compare preview and plant rendering."
+        },
+        {
+          "id": "PAR-08-11",
+          "feature": "Operating window and dynamic binding",
+          "reference": "219,240–243; CHEMBASIC",
+          "status": "P",
+          "current": "basic/link/window definitions, field-based color/size/text/visibility and tunable parameter control.",
+          "target": "Modeless operating windows and widget palette; bind typed data, dynamic state, dropdowns, input validation, controls reusable on chart.",
+          "acceptance": "Open two windows, tune allowed value, update visual, reject PLC-owned value."
+        },
+        {
+          "id": "PAR-08-12",
+          "feature": "Publish and dependency safety",
+          "reference": "247,382",
+          "status": "P",
+          "current": "Native compile/test/publish, source collision guard; shared root.",
+          "target": "Staged publication with target scope/version, atomic replace, provenance and dependency impact; explicit migration of users.",
+          "acceptance": "Compile failure leaves old published type intact; publish new version and verify old project pin."
+        },
+        {
+          "id": "PAR-08-13",
+          "feature": "Component default test / learning",
+          "reference": "Hydra extension",
+          "status": "P",
+          "current": "Default smoke test and in-app help; no interactive harness per type.",
+          "target": "Test bench with input editor, cycle controls, expected outputs, live symbol, source+documentation alongside; publish gate optional.",
+          "acceptance": "Set ADD inputs 3/4, step, assert 7; edit code, fail, recover; test logs show values."
+        }
+      ]
+    },
+    {
+      "id": "09",
+      "title": "Automatic model creation and reuse",
+      "reference_pages": "265–301,360,376–378",
+      "source_anchors": "Engineering.cpp:76–84; App.cpp template handlers; Model.hpp; Examples/",
+      "priority": "P1 — build transaction and preview first, then import formats.",
+      "features": [
+        {
+          "id": "PAR-09-01",
+          "feature": "Template placeholders and replacements",
+          "reference": "266–272",
+          "status": "P",
+          "current": "Chart copy template and prefix; no substitution expression table.",
+          "target": "Named placeholders for IDs, tags, properties, chart folders and addresses; preview all replacements.",
+          "acceptance": "Instantiate two rows with different values and tags; unresolved token blocks commit."
+        },
+        {
+          "id": "PAR-09-02",
+          "feature": "Table instantiation",
+          "reference": "272–276",
+          "status": "M",
+          "current": "No table-driven template model generation.",
+          "target": "CSV table import first, map columns and validate rows; optional actual XLSX format support.",
+          "acceptance": "Generate 100 objects from table, verify naming, no duplicate tags; undo batch."
+        },
+        {
+          "id": "PAR-09-03",
+          "feature": "IEA import",
+          "reference": "277–278",
+          "status": "M",
+          "current": "No importer.",
+          "target": "Documented format and sample fixtures required; map to native template model and preview.",
+          "acceptance": "Actual valid IEA sample; unknown field reported; no partial mutation."
+        },
+        {
+          "id": "PAR-09-04",
+          "feature": "CMT import and interconnection",
+          "reference": "279–283",
+          "status": "M",
+          "current": "No importer.",
+          "target": "Import supported exported control-module metadata and internal link graph, template mapping.",
+          "acceptance": "Real fixture generates expected interconnections; missing template explicit error."
+        },
+        {
+          "id": "PAR-09-05",
+          "feature": "Automated XML/ZIP import",
+          "reference": "284–298",
+          "status": "M",
+          "current": "Native hplant read, no automation bundle importer.",
+          "target": "Own versioned schema for charts/tags/objects/links; safe archive paths, preflight and atomic merge; SIMIT format compatibility separate.",
+          "acceptance": "Import valid bundle, reject traversal/collision/unknown schema; report changes."
+        },
+        {
+          "id": "PAR-09-06",
+          "feature": "Bulk engineering export/import",
+          "reference": "299–301",
+          "status": "P",
+          "current": "Tag CSV only, single-object property edits.",
+          "target": "Export project object parameters/signals, stable IDs, units, preview before applying batch changes, undo.",
+          "acceptance": "Change 50 parameters; invalid row aborts or explicit per-row policy; export verifies values."
+        },
+        {
+          "id": "PAR-09-07",
+          "feature": "Characteristic editor",
+          "reference": "378; CHEMBASIC",
+          "status": "M",
+          "current": "Fixed valve and pump formulas, enum characteristics; no user curve editor.",
+          "target": "Editable ordered points, interpolation/extrapolation dropdown, graph/table, bounds and units; native evaluator.",
+          "acceptance": "Test breakpoints, interpolation, invalid duplicate x, save/reopen and runtime output."
+        }
+      ]
+    },
+    {
+      "id": "10",
+      "title": "Diagnostics, visualization and automation",
+      "reference_pages": "303–346, 363–366,378",
+      "source_anchors": "HydraTrace/TraceApp.cpp; Runtime.hpp/.cpp; Shared/Trace.cpp; TrendFile.hpp; App.cpp:613,663–675; Tests/",
+      "priority": "P1 — operational evidence, not just trace text.",
+      "features": [
+        {
+          "id": "PAR-10-01",
+          "feature": "Message classes / alarm editor",
+          "reference": "303–306",
+          "status": "P",
+          "current": "Trace severity logging; no user-defined alarm definitions/classes and acknowledgement.",
+          "target": "HydraTrace message editor and runtime event bus, class, timestamp, source, condition, acknowledgment and lifecycle.",
+          "acceptance": "Trigger alarm, acknowledge, clear, reopen archive; distinguish logs from process alarms."
+        },
+        {
+          "id": "PAR-10-02",
+          "feature": "Archive editor",
+          "reference": "306–308",
+          "status": "P",
+          "current": "Persistent session logs and CSV trend; no archive definition/retention UI.",
+          "target": "Project archive configuration with sampling, retention, session/revision, export and reopen.",
+          "acceptance": "Record run, reopen archive without simulation; verify chronology and revision."
+        },
+        {
+          "id": "PAR-10-03",
+          "feature": "Trend configuration",
+          "reference": "308–311,316",
+          "status": "P",
+          "current": "Single selected field, bounded 10k buffer, CSV companion.",
+          "target": "Multiple named trend definitions, channels, time base, axes, units, sampling, visibility; separate HydraTrace.",
+          "acceptance": "Record 3 channels, save config, reload and compare samples with runtime fields."
+        },
+        {
+          "id": "PAR-10-04",
+          "feature": "Trend interaction",
+          "reference": "311–316",
+          "status": "P",
+          "current": "HydraTrace single-series display and reload; no full cursor/zoom comparison workflow.",
+          "target": "Pan/zoom, cursor values, multiple axes, legends, pause display, export, binary/integer representations.",
+          "acceptance": "Select known timestamp, compare recorded value, zoom and export selected range."
+        },
+        {
+          "id": "PAR-10-05",
+          "feature": "Project-wide find and replace",
+          "reference": "317–322,378",
+          "status": "P",
+          "current": "C++ editor find and library/tag filters; no project search editor.",
+          "target": "Find by source/name/comment/address/type, fixed signals, crossrefs; preview replace and atomic update.",
+          "acceptance": "Find tag and all endpoints, navigate, rename safely; cancel leaves project unchanged."
+        },
+        {
+          "id": "PAR-10-06",
+          "feature": "Consistency check",
+          "reference": "322–323",
+          "status": "P",
+          "current": "plan() validation and message/trace output, unbound tag count.",
+          "target": "Structured warnings/errors with IDs, source, severity, jump-to-location and check summary; precompile gate.",
+          "acceptance": "Inject dangling reference, double-click diagnostic, fix and rerun."
+        },
+        {
+          "id": "PAR-10-07",
+          "feature": "Analysis and dependency reports",
+          "reference": "323–326",
+          "status": "M",
+          "current": "No analysis editor; some runtime counters.",
+          "target": "Project statistics by chart/type/library/coupling, dependency graph, unbound signals, compile/runtime load report.",
+          "acceptance": "Generate counts from known fixture, verify totals against model, export."
+        },
+        {
+          "id": "PAR-10-08",
+          "feature": "Scripts / scenario editor",
+          "reference": "327–333",
+          "status": "M",
+          "current": "Testing menu runner; no user-defined simulation scripts.",
+          "target": "Native declarative scenario editor (or compiled native C++ tooling), command grammar, validation, bounded execution, cancel; not test harness masquerading as script editor.",
+          "acceptance": "Create named script, save/open, run, cancel; invalid command line diagnostic."
+        },
+        {
+          "id": "PAR-10-09",
+          "feature": "Simulation script commands",
+          "reference": "334–337",
+          "status": "M",
+          "current": "Manual runtime calls only.",
+          "target": "Initialize/start/stop/step/wait absolute/relative/event/slice; snapshot save/load/reset time with state gates.",
+          "acceptance": "Script deterministic 10 ticks, restore checkpoint, assert output; stop on invalid state."
+        },
+        {
+          "id": "PAR-10-10",
+          "feature": "Script signals, logs and conditions",
+          "reference": "338–346",
+          "status": "M",
+          "current": "No scenario signal/plot/log grammar.",
+          "target": "Typed set/force/release, conditions/waits with timeout, plot selection and sample rate, logs and assertions.",
+          "acceptance": "Script sets virtual Q, waits for Y, asserts expected value, logs result; negative scenario fails."
+        }
+      ]
+    },
+    {
+      "id": "11",
+      "title": "Verification and deliberate deviations",
+      "reference_pages": "3–12, 23–24, 347–350; project constraints",
+      "source_anchors": "Tests/TestCatalog.hpp; Tests/DesktopTests.cpp; TestResults/v0.14.2-portable/results.json; HydraSIM.sln",
+      "priority": "P0 — release gate, not a feature count.",
+      "features": [
+        {
+          "id": "PAR-11-01",
+          "feature": "Actual Windows acceptance",
+          "reference": "Hydra release requirement",
+          "status": "D",
+          "current": "Portable recorded pass does not verify Windows. Screenshots contradict source layout; executable identity unknown.",
+          "target": "Expose About build/version/commit/root/renderer, capture clean build screenshot and UI test log from same executable.",
+          "acceptance": "Hash source and exe, run actual Windows build, record 13 scenario results and screenshots; manual acceptance for uncovered items.",
+          "v0.15.0_implementation": "Added real tree click and visible icon sampling acceptance cases; not executed on Windows.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-11-02",
+          "feature": "Native regression evidence",
+          "reference": "Hydra release requirement",
+          "status": "S",
+          "current": "Archived 27-stage run, including missing-wire negative control; not rerun in audit.",
+          "target": "Keep native engine/TCP tests and add real GUI negative controls; evidence per assertion.",
+          "acceptance": "Deliberately remove wire and assert verifier fails; fix wire and assert exact output.",
+          "v0.15.0_implementation": "27/27 portable stages passed, including alpha, scope tree and native negative control.",
+          "v0.15.0_windows_accepted": false
+        },
+        {
+          "id": "PAR-11-03",
+          "feature": "Testing UI",
+          "reference": "Hydra release requirement",
+          "status": "P",
+          "current": "Embedded Testing catalog with 13 scenarios, no HydraTests project; window tests unverified.",
+          "target": "Select tests from top menu, real GUI events, visible progress, stop, actual result and traces; no fake success.",
+          "acceptance": "Run selected PIN/DEV/TRACE cases, interrupt one, verify interrupted not pass."
+        },
+        {
+          "id": "PAR-11-04",
+          "feature": "Separate HydraTrace",
+          "reference": "303–316; Hydra decision",
+          "status": "X",
+          "current": "Three native projects; monitoring separate executable.",
+          "target": "Keep trends/archives/diagnostics in HydraTrace; quick status and jump actions in PLANT only.",
+          "acceptance": "No permanent trend overlay; Open HydraTrace from project tree launches real monitor."
+        },
+        {
+          "id": "PAR-11-05",
+          "feature": "Editable standard types",
+          "reference": "246–247; Hydra decision",
+          "status": "X",
+          "current": "Basic definitions editable via HydraDEV.",
+          "target": "Retain editable basic library, original C++ and assets; copy by default to avoid unintended change.",
+          "acceptance": "Open, duplicate, modify and publish supplied type without proprietary tools."
+        },
+        {
+          "id": "PAR-11-06",
+          "feature": "Licensing / demo / know-how lock",
+          "reference": "23–24,214,347–350",
+          "status": "X",
+          "current": "Open-source model, no SIMIT dongle/license quotas.",
+          "target": "Do not replicate commercial restrictions, optional read-only project protection only.",
+          "acceptance": "No license/dongle/runtime limit; no protected standard sources."
+        },
+        {
+          "id": "PAR-11-07",
+          "feature": "Physical PLC, SIMIT Unit, real plant",
+          "reference": "4–12,63,222",
+          "status": "X",
+          "current": "Local virtual-only Modbus; physical/thermal model retained.",
+          "target": "Exclude real PLC/fieldbus/SIMIT Unit and new physics from this parity pass; virtual lab only.",
+          "acceptance": "Listener isolated; no physical target offered; regression preserves existing physics."
+        },
+        {
+          "id": "PAR-11-08",
+          "feature": "Proprietary graphics / formats",
+          "reference": "3–12; Hydra decision",
+          "status": "X",
+          "current": "Original vector symbols, own file formats.",
+          "target": "Match workflows and visual grammar, not Siemens logos/icons/code; no assumed proprietary format support.",
+          "acceptance": "Review assets provenance; interoperability separately specified and tested."
+        }
+      ]
+    }
+  ],
+  "manual_bookmark_crosswalk": [
+    {
+      "section": "1",
+      "heading": "Basics of SIMIT",
+      "page": 23,
+      "review_group_ids": [
+        "01"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.1",
+      "heading": "Operating principle",
+      "page": 23,
+      "review_group_ids": [
+        "01"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.2",
+      "heading": "DEMO mode",
+      "page": 23,
+      "review_group_ids": [
+        "11"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.3",
+      "heading": "Starting SIMIT",
+      "page": 25,
+      "review_group_ids": [
+        "01"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.4",
+      "heading": "Starting of SIMIT via call parameters",
+      "page": 26,
+      "review_group_ids": [
+        "02"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.5",
+      "heading": "The SIMIT graphical user interface",
+      "page": 28,
+      "review_group_ids": [
+        "01"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.6",
+      "heading": "Creating a simulation",
+      "page": 31,
+      "review_group_ids": [
+        "03",
+        "04",
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.6.1",
+      "heading": "Structure of a simulation",
+      "page": 31,
+      "review_group_ids": [
+        "03",
+        "04",
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.6.2",
+      "heading": "Visualizing a simulation",
+      "page": 32,
+      "review_group_ids": [
+        "03",
+        "04",
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.6.3",
+      "heading": "Visualizing coupling signals",
+      "page": 35,
+      "review_group_ids": [
+        "03",
+        "04",
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7",
+      "heading": "Simulation",
+      "page": 38,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.1",
+      "heading": "The states of a simulation",
+      "page": 38,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.2",
+      "heading": "Simulation operator control and monitoring",
+      "page": 41,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.2.1",
+      "heading": "Actions during ongoing simulation",
+      "page": 41,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.2.2",
+      "heading": "Display of the simulation load",
+      "page": 41,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.2.3",
+      "heading": "Changes in a simulation project while a simulation is running",
+      "page": 43,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.3",
+      "heading": "Settings for simulation",
+      "page": 45,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.3.1",
+      "heading": "Operating modes",
+      "page": 45,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.3.2",
+      "heading": "Time slices",
+      "page": 49,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.3.3",
+      "heading": "Speeding up and slowing simulation",
+      "page": 50,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.7.3.4",
+      "heading": "Adjustable timeout times",
+      "page": 51,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.8",
+      "heading": "Distributed simulation",
+      "page": 52,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.8.1",
+      "heading": "Method of operation of the distributed simulation",
+      "page": 52,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.8.2",
+      "heading": "Configuration of a distributed simulation",
+      "page": 53,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.8.3",
+      "heading": "Data exchange in a distributed simulation",
+      "page": 55,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.8.4",
+      "heading": "Setup firewall",
+      "page": 56,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.8.5",
+      "heading": "Create screen link \"SIMIT Client\"",
+      "page": 57,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.8.6",
+      "heading": "Start distributed simulation",
+      "page": 58,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "1.8.7",
+      "heading": "Changing distributed simulation on a client PC",
+      "page": 59,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2",
+      "heading": "Couplings",
+      "page": 61,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.1",
+      "heading": "Coupling concept",
+      "page": 61,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.1.1",
+      "heading": "Couplings in the SIMIT architecture",
+      "page": 61,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.1.2",
+      "heading": "Couplings to SIMATIC PLCs",
+      "page": 63,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.2",
+      "heading": "Coupling editor",
+      "page": 64,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.3",
+      "heading": "Activation and deactivation of couplings",
+      "page": 66,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.3.1",
+      "heading": "Activation and deactivation of couplings",
+      "page": 66,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.3.2",
+      "heading": "Activating couplings",
+      "page": 66,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.3.3",
+      "heading": "Deactivating couplings",
+      "page": 67,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.3.4",
+      "heading": "Revoking coupling assignments",
+      "page": 67,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.4",
+      "heading": "HWCNExport",
+      "page": 68,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.4.1",
+      "heading": "HWCNExport introduction",
+      "page": 68,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.4.2",
+      "heading": "Creating a HWCNExport file from STEP 7 projects",
+      "page": 69,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.4.3",
+      "heading": "Creating an HWCNExport file from TIA projects",
+      "page": 69,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5",
+      "heading": "Virtual Controller",
+      "page": 70,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1",
+      "heading": "How the Virtual Controller works",
+      "page": 70,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.1",
+      "heading": "Introduction",
+      "page": 70,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.2",
+      "heading": "Requirements for a simulation network",
+      "page": 76,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.3",
+      "heading": "Functions",
+      "page": 77,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.4",
+      "heading": "Basics of Virtual Controller communication",
+      "page": 78,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.5",
+      "heading": "Supported system functions",
+      "page": 80,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.6",
+      "heading": "Supported S7 blocks",
+      "page": 81,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.7",
+      "heading": "Supported services",
+      "page": 82,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.8",
+      "heading": "Handling sync errors",
+      "page": 85,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.9",
+      "heading": "Sequential control",
+      "page": 86,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.10",
+      "heading": "Data record communication",
+      "page": 88,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.11",
+      "heading": "Substitute mechanism for data exchange",
+      "page": 89,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.1.12",
+      "heading": "Notes on using a Virtual Controller",
+      "page": 89,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.2",
+      "heading": "Configuring the Virtual Controller",
+      "page": 90,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.2.1",
+      "heading": "Configuring Virtual Controllers",
+      "page": 90,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.2.2",
+      "heading": "Creating a Virtual Controller",
+      "page": 92,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.2.3",
+      "heading": "Importing a STEP 7 / PCS 7 / TIA Portal project",
+      "page": 93,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.2.4",
+      "heading": "Configuring Virtual Controllers",
+      "page": 95,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.2.5",
+      "heading": "Distribution editor (Virtual Controller)",
+      "page": 95,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.2.6",
+      "heading": "Importing or removing settings for Virtual Controllers",
+      "page": 99,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.2.7",
+      "heading": "Configuring an additional PC",
+      "page": 101,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.3",
+      "heading": "Virtual Controller during simulation",
+      "page": 102,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.3.1",
+      "heading": "Monitoring the CPU operating mode (distribution editor)",
+      "page": 102,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.3.2",
+      "heading": "Restart Virtual Controllers",
+      "page": 103,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.3.3",
+      "heading": "Changing the CPU operating mode (coupling editor)",
+      "page": 104,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.4",
+      "heading": "Editing signals",
+      "page": 105,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.4.1",
+      "heading": "Properties of the Virtual Controller coupling",
+      "page": 105,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.5.4.2",
+      "heading": "Importing DB data from STL sources",
+      "page": 108,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.6",
+      "heading": "PLCSIM Advanced coupling",
+      "page": 110,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.6.1",
+      "heading": "Operating principle of the PLCSIM Advanced coupling",
+      "page": 110,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.6.2",
+      "heading": "Creating a coupling of the \"PLCSIM Advanced\" type",
+      "page": 112,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.6.3",
+      "heading": "Importing hardware configuration to station",
+      "page": 113,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.6.4",
+      "heading": "Configuring a PLCSIM Advanced coupling station",
+      "page": 115,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.6.5",
+      "heading": "Distribution editor (PLCSIM Advanced)",
+      "page": 116,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.7",
+      "heading": "PLCSIM coupling",
+      "page": 118,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.7.1",
+      "heading": "How the PLCSIM coupling works",
+      "page": 118,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.7.2",
+      "heading": "Configuring the PLCSIM coupling",
+      "page": 119,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.7.2.1",
+      "heading": "Creating a PLCSIM coupling",
+      "page": 119,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.7.2.2",
+      "heading": "Configuring I/O signals in the PLCSIM coupling",
+      "page": 120,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.7.2.3",
+      "heading": "Properties of the PLCSIM coupling",
+      "page": 120,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8",
+      "heading": "OPC coupling",
+      "page": 121,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.1",
+      "heading": "How the OPC coupling works",
+      "page": 121,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.2",
+      "heading": "Signal transfer between OPC server and OPC client",
+      "page": 123,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.3",
+      "heading": "Mapping of signals and data types of an OPC server",
+      "page": 125,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.4",
+      "heading": "Status of OPC servers",
+      "page": 126,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.5",
+      "heading": "Configuring an OPC DA client/server coupling",
+      "page": 128,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.5.1",
+      "heading": "Principle of operation of the SIMIT OPC DA server",
+      "page": 128,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.5.2",
+      "heading": "Configuring a SIMIT OPC DA server coupling",
+      "page": 129,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.5.3",
+      "heading": "Configuring an OPC DA client coupling",
+      "page": 130,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.5.4",
+      "heading": "Properties of the SIMIT OPC DA server coupling",
+      "page": 131,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.5.5",
+      "heading": "Properties of the OPC DA client coupling",
+      "page": 132,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.5.6",
+      "heading": "Notes on DCOM configuration",
+      "page": 133,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6",
+      "heading": "Configuring the OPC UA client/server coupling",
+      "page": 134,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.1",
+      "heading": "Operating principle of the SIMIT OPC UA server",
+      "page": 134,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.2",
+      "heading": "Setting up the firewall for OPC UA server",
+      "page": 136,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.3",
+      "heading": "Configuring a SIMIT OPC UA server coupling",
+      "page": 137,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.4",
+      "heading": "Properties of the OPC UA server coupling",
+      "page": 138,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.5",
+      "heading": "Principle of operation of the OPC UA client coupling",
+      "page": 138,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.6",
+      "heading": "Configuring an OPC UA client coupling",
+      "page": 139,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.7",
+      "heading": "Error messages upon connection to the OPC UA server",
+      "page": 140,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.8",
+      "heading": "Properties of the OPC UA client coupling",
+      "page": 141,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.9",
+      "heading": "Operating principle of the SIMIT gPROMS coupling",
+      "page": 142,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.10",
+      "heading": "Enabling a gPROMS co-simulation",
+      "page": 144,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.11",
+      "heading": "Configuring a SIMIT gPROMS coupling",
+      "page": 145,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.12",
+      "heading": "Properties of the gPROMS coupling",
+      "page": 145,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.13",
+      "heading": "Additional properties of the signals of a gPROMS coupling",
+      "page": 146,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.8.6.14",
+      "heading": "Certificates",
+      "page": 146,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9",
+      "heading": "Shared memory coupling",
+      "page": 148,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.1",
+      "heading": "How the SHM coupling works",
+      "page": 148,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.1.1",
+      "heading": "Accessing the memory area",
+      "page": 149,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.1.2",
+      "heading": "Structure of the memory area",
+      "page": 150,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.1.3",
+      "heading": "Creating the memory area",
+      "page": 153,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.2",
+      "heading": "Configuring the SHM coupling",
+      "page": 154,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.2.1",
+      "heading": "Creating an SHM coupling",
+      "page": 154,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.2.2",
+      "heading": "Configuring the signals in the SHM coupling",
+      "page": 154,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.2.3",
+      "heading": "Signal properties in the SHM coupling",
+      "page": 156,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.2.4",
+      "heading": "Properties of the SHM coupling",
+      "page": 156,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.9.2.5",
+      "heading": "Importing and exporting signals",
+      "page": 157,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.10",
+      "heading": "Plant Simulation",
+      "page": 158,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11",
+      "heading": "Mechatronics Concept Designer coupling",
+      "page": 159,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11.1",
+      "heading": "How the Mechatronics Concept Designer coupling works",
+      "page": 159,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11.2",
+      "heading": "Usage scenarios of the Mechatronics Concept Designer coupling",
+      "page": 163,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11.3",
+      "heading": "Configuring Mechatronics Concept Designer coupling",
+      "page": 166,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11.3.1",
+      "heading": "Creating the Mechatronics Concept Designer coupling",
+      "page": 166,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11.3.2",
+      "heading": "Importing signals",
+      "page": 166,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11.3.3",
+      "heading": "Editing signal properties in the Mechatronics Concept Designer coupling",
+      "page": 167,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11.3.4",
+      "heading": "Configuring the isochronous Mechatronics Concept Designer coupling",
+      "page": 168,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.11.3.5",
+      "heading": "Properties of the Mechatronics Concept Designer coupling",
+      "page": 168,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.12",
+      "heading": "TableReader coupling",
+      "page": 170,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.12.1",
+      "heading": "Operating principle of TableReader coupling",
+      "page": 170,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.12.1.1",
+      "heading": "Operating principle of \"TableReader\" coupling",
+      "page": 170,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.12.1.2",
+      "heading": "Structure of a TableReader table",
+      "page": 170,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.12.2",
+      "heading": "Configuring the TableReader coupling",
+      "page": 170,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.12.2.1",
+      "heading": "Creating a TableReader coupling",
+      "page": 170,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.12.2.2",
+      "heading": "Importing a table",
+      "page": 171,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13",
+      "heading": "Editing the signals of a coupling",
+      "page": 171,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1",
+      "heading": "Signal basics",
+      "page": 171,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.1",
+      "heading": "Coupling data direction",
+      "page": 171,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.2",
+      "heading": "Meaning of the coupling name",
+      "page": 172,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.3",
+      "heading": "Sorting and filtering of signals in the coupling editor",
+      "page": 172,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.4",
+      "heading": "Addressing signals",
+      "page": 173,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.5",
+      "heading": "Fixing signals in the coupling editor",
+      "page": 173,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.6",
+      "heading": "Mapping of SIMATIC data types in SIMIT",
+      "page": 176,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.7",
+      "heading": "Access to a data record or memory area",
+      "page": 177,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.8",
+      "heading": "Converting the data width of signals",
+      "page": 178,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.1.9",
+      "heading": "Scaling analog signals",
+      "page": 179,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2",
+      "heading": "Importing and exporting signals",
+      "page": 181,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.1",
+      "heading": "File formats for signals",
+      "page": 181,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.2",
+      "heading": "Symbol table",
+      "page": 182,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.3",
+      "heading": "Variable table",
+      "page": 183,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.4",
+      "heading": "Signal table",
+      "page": 184,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.5",
+      "heading": "INI format of the OPC couplings",
+      "page": 185,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.6",
+      "heading": "Spreadsheet format (xlsx) of the gPROMS coupling",
+      "page": 186,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.7",
+      "heading": "JSON format of the gPROMS coupling",
+      "page": 187,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.8",
+      "heading": "Importing signal properties",
+      "page": 188,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.9",
+      "heading": "Importing PLC variable lists",
+      "page": 189,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.2.10",
+      "heading": "Exporting signal properties",
+      "page": 189,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.3",
+      "heading": "Using I/O signals",
+      "page": 191,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.3.1",
+      "heading": "I/O signals for connection on charts",
+      "page": 191,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.3.2",
+      "heading": "I/O signals for animations",
+      "page": 192,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.3.3",
+      "heading": "I/O signals in controls on charts",
+      "page": 193,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.3.4",
+      "heading": "I/O signals in trends",
+      "page": 193,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.3.5",
+      "heading": "Multiple use of I/O connectors",
+      "page": 194,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.4",
+      "heading": "Interconnecting signals",
+      "page": 194,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.5",
+      "heading": "Splitting a signal",
+      "page": 195,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.6",
+      "heading": "Combining signals",
+      "page": 196,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.7",
+      "heading": "Preassigning signals",
+      "page": 197,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.8",
+      "heading": "Fixing a signal",
+      "page": 198,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.9",
+      "heading": "Addressing a signal symbolically",
+      "page": 198,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.10",
+      "heading": "Scaling signals",
+      "page": 199,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.11",
+      "heading": "Transferring scaling to another signal",
+      "page": 200,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.12",
+      "heading": "Limiting a signal",
+      "page": 201,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.13",
+      "heading": "Creating a signal of data type \"String\"",
+      "page": 202,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.14",
+      "heading": "Reading signals from an OPC server",
+      "page": 203,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.13.15",
+      "heading": "Configuring a signal \"With readback capability\"",
+      "page": 204,
+      "review_group_ids": [
+        "04"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.14",
+      "heading": "Simulate device faults",
+      "page": 205,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.14.1",
+      "heading": "Simulation of device faults",
+      "page": 205,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "2.14.2",
+      "heading": "Simulate device faults",
+      "page": 208,
+      "review_group_ids": [
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3",
+      "heading": "Simulation model",
+      "page": 211,
+      "review_group_ids": [
+        "02",
+        "03",
+        "07",
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.1",
+      "heading": "Project manager",
+      "page": 211,
+      "review_group_ids": [
+        "02"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.1.1",
+      "heading": "View and functions of the Project Manager",
+      "page": 211,
+      "review_group_ids": [
+        "02"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.1.2",
+      "heading": "Properties",
+      "page": 212,
+      "review_group_ids": [
+        "02"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.1.3",
+      "heading": "Versioning",
+      "page": 213,
+      "review_group_ids": [
+        "02"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.1.4",
+      "heading": "Write protection",
+      "page": 214,
+      "review_group_ids": [
+        "02"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2",
+      "heading": "Chart editor",
+      "page": 216,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.1",
+      "heading": "Creating and editing charts",
+      "page": 216,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.2",
+      "heading": "Overview of editing a chart",
+      "page": 219,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3",
+      "heading": "Using and connecting components and controls",
+      "page": 223,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.1",
+      "heading": "Component symbols",
+      "page": 223,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.2",
+      "heading": "Symbols for the controls",
+      "page": 225,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.3",
+      "heading": "Structure of the simulation model",
+      "page": 225,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.4",
+      "heading": "Component connectors",
+      "page": 226,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.5",
+      "heading": "Connectors for controls",
+      "page": 226,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.6",
+      "heading": "Connecting I/O",
+      "page": 227,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.7",
+      "heading": "Setting inputs",
+      "page": 230,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.8",
+      "heading": "Properties of components",
+      "page": 231,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.9",
+      "heading": "Component error messages",
+      "page": 238,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.3.10",
+      "heading": "Properties of controls",
+      "page": 238,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.4",
+      "heading": "Visualizing graphics",
+      "page": 240,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.5",
+      "heading": "Visualizing signals",
+      "page": 243,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.6",
+      "heading": "Printing charts",
+      "page": 243,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.7",
+      "heading": "Activation and deactivation of charts",
+      "page": 244,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.7.1",
+      "heading": "Activation and deactivation of charts",
+      "page": 244,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.7.2",
+      "heading": "Activating charts",
+      "page": 244,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.2.7.3",
+      "heading": "Deactivating charts",
+      "page": 245,
+      "review_group_ids": [
+        "03"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.3",
+      "heading": "Task cards",
+      "page": 246,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.3.1",
+      "heading": "\"Components\" task card",
+      "page": 246,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.3.2",
+      "heading": "\"Controls\" task card",
+      "page": 248,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.3.3",
+      "heading": "\"Macros\" task card",
+      "page": 250,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.3.4",
+      "heading": "\"Graphic\" task card",
+      "page": 251,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.3.5",
+      "heading": "\"Templates\" task card",
+      "page": 252,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.3.6",
+      "heading": "\"Projects\" task card",
+      "page": 253,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.3.7",
+      "heading": "\"Signals\" task card",
+      "page": 255,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4",
+      "heading": "Macro component editor",
+      "page": 256,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4.1",
+      "heading": "Macro editor",
+      "page": 256,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4.2",
+      "heading": "Inserting dividing lines between macro component I/Os",
+      "page": 259,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4.3",
+      "heading": "Topological connectors of macro components",
+      "page": 260,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4.4",
+      "heading": "Default settings for macro component inputs",
+      "page": 260,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4.5",
+      "heading": "Defining parameters of macro components",
+      "page": 261,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4.6",
+      "heading": "Properties of macro components",
+      "page": 261,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4.7",
+      "heading": "Find and Replace in macro components",
+      "page": 262,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.4.8",
+      "heading": "Using macro components",
+      "page": 262,
+      "review_group_ids": [
+        "07"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "3.5",
+      "heading": "Migrating projects from previous versions of SIMIT",
+      "page": 263,
+      "review_group_ids": [
+        "02"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4",
+      "heading": "Automatic model creation",
+      "page": 265,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.1",
+      "heading": "Templates",
+      "page": 266,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.1.1",
+      "heading": "Find and replace in templates",
+      "page": 268,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.1.2",
+      "heading": "Instantiating templates by entering replacements",
+      "page": 268,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.1.3",
+      "heading": "Creating tables from a template",
+      "page": 269,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.1.4",
+      "heading": "Defining a folder hierarchy for templates",
+      "page": 270,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.1.5",
+      "heading": "Addressing a module via the I/O address",
+      "page": 270,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.1.6",
+      "heading": "Indirect addressing",
+      "page": 271,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.1.7",
+      "heading": "Opening basic templates in the editor",
+      "page": 272,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.2",
+      "heading": "Instantiation of templates from files or the simulation model",
+      "page": 272,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.2.1",
+      "heading": "Instantiating templates from files",
+      "page": 272,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.2.2",
+      "heading": "Table import",
+      "page": 273,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.2.3",
+      "heading": "IEA import",
+      "page": 277,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.2.4",
+      "heading": "CMT import",
+      "page": 279,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.2.4.1",
+      "heading": "Instantiating templates for interconnection between CMTs",
+      "page": 282,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.2.5",
+      "heading": "Instantiating templates from the simulation model",
+      "page": 283,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.3",
+      "heading": "Automated import",
+      "page": 284,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.3.1",
+      "heading": "Import charts from ZIP or XML files",
+      "page": 284,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.3.2",
+      "heading": "Syntax of the XML file",
+      "page": 285,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.3.3",
+      "heading": "Examples of XML files",
+      "page": 293,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.3.4",
+      "heading": "Structure of the control file \"procedure.cfg\" for import from ZIP file",
+      "page": 293,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.4",
+      "heading": "Bulk engineering",
+      "page": 299,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.4.1",
+      "heading": "Exporting data",
+      "page": 299,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.4.2",
+      "heading": "Content of the export file",
+      "page": 300,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "4.4.3",
+      "heading": "Importing data",
+      "page": 301,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5",
+      "heading": "Diagnostics & visualization",
+      "page": 303,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1",
+      "heading": "Trend and messaging editor",
+      "page": 303,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.1",
+      "heading": "Functions of the Trend and Messaging Editor",
+      "page": 303,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.2",
+      "heading": "Message system",
+      "page": 303,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.2.1",
+      "heading": "Message classes",
+      "page": 303,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.2.2",
+      "heading": "Message editor",
+      "page": 304,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.2.3",
+      "heading": "Editing messages",
+      "page": 304,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.2.4",
+      "heading": "Message – the message component",
+      "page": 305,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.2.5",
+      "heading": "Component-specific messages",
+      "page": 306,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.2.6",
+      "heading": "Messages in the status bar",
+      "page": 306,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.2.7",
+      "heading": "Limitations of the message system",
+      "page": 306,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.3",
+      "heading": "Archive",
+      "page": 306,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.4",
+      "heading": "Trends",
+      "page": 308,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.4.1",
+      "heading": "Signal with trends",
+      "page": 308,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.4.2",
+      "heading": "Adding and configuring trends",
+      "page": 308,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.4.3",
+      "heading": "Displaying trends",
+      "page": 311,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.1.4.4",
+      "heading": "Trend editor",
+      "page": 316,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.2",
+      "heading": "Find & replace",
+      "page": 317,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.2.1",
+      "heading": "Find",
+      "page": 318,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.2.1.1",
+      "heading": "Finding with the Find & replace editor",
+      "page": 318,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.2.1.2",
+      "heading": "Searching using the properties of signals and connectors",
+      "page": 320,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.2.1.3",
+      "heading": "Searching for fixed signals",
+      "page": 320,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.2.2",
+      "heading": "Replace",
+      "page": 321,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.2.2.1",
+      "heading": "Replacing with the Find & Replace editor",
+      "page": 321,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.2.2.2",
+      "heading": "Refresh",
+      "page": 322,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.3",
+      "heading": "Consistency check",
+      "page": 322,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.4",
+      "heading": "Analysis functions",
+      "page": 323,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.4.1",
+      "heading": "Basics of the analysis function",
+      "page": 323,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "5.4.2",
+      "heading": "Generating analyses",
+      "page": 325,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6",
+      "heading": "Scripts",
+      "page": 327,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.1",
+      "heading": "How scripts work",
+      "page": 327,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.2",
+      "heading": "Handling of scripts",
+      "page": 328,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.2.1",
+      "heading": "Creating a script",
+      "page": 328,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.2.2",
+      "heading": "Executing a script",
+      "page": 329,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.2.3",
+      "heading": "External scripts",
+      "page": 330,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3",
+      "heading": "Script syntax",
+      "page": 331,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.1",
+      "heading": "Controlling the script",
+      "page": 331,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.2",
+      "heading": "Composing scripts",
+      "page": 332,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.3",
+      "heading": "Commenting scripts",
+      "page": 333,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.4",
+      "heading": "Signals in scripts",
+      "page": 333,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5",
+      "heading": "Controlling the simulation",
+      "page": 334,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.1",
+      "heading": "Initializing a simulation",
+      "page": 334,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.2",
+      "heading": "Starting the simulation",
+      "page": 335,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.3",
+      "heading": "Starting and waiting until an absolute time",
+      "page": 335,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.4",
+      "heading": "Starting and waiting until a relative time",
+      "page": 335,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.5",
+      "heading": "Starting and waiting for a certain number of time slices",
+      "page": 336,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.6",
+      "heading": "Starting and waiting for an event",
+      "page": 336,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.7",
+      "heading": "Stopping the simulation",
+      "page": 336,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.8",
+      "heading": "Executing a single step",
+      "page": 336,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.9",
+      "heading": "Saving a snapshot",
+      "page": 337,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.10",
+      "heading": "Loading a snapshot",
+      "page": 337,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.5.11",
+      "heading": "Resetting the simulation time",
+      "page": 337,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.6",
+      "heading": "Logging",
+      "page": 338,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.6.1",
+      "heading": "Opening and closing log files",
+      "page": 338,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.6.2",
+      "heading": "Unformatted output",
+      "page": 338,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.6.3",
+      "heading": "Formatted output",
+      "page": 339,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.6.4",
+      "heading": "Outputting time and date",
+      "page": 339,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.6.5",
+      "heading": "Outputting version information",
+      "page": 340,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.6.6",
+      "heading": "The _printlog system function",
+      "page": 340,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.7",
+      "heading": "Signal curves",
+      "page": 341,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.7.1",
+      "heading": "Opening and closing a plot file",
+      "page": 341,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.7.2",
+      "heading": "Specifying signals",
+      "page": 342,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.7.3",
+      "heading": "Specifying a cycle",
+      "page": 342,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.8",
+      "heading": "Setting signals",
+      "page": 342,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.8.1",
+      "heading": "Setting individual values",
+      "page": 343,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.8.2",
+      "heading": "Separating connected signals",
+      "page": 343,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.8.3",
+      "heading": "Specifying signals",
+      "page": 344,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.9",
+      "heading": "Conditional execution",
+      "page": 344,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "6.3.10",
+      "heading": "Accessing the simulation time",
+      "page": 346,
+      "review_group_ids": [
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "7",
+      "heading": "Licensing",
+      "page": 347,
+      "review_group_ids": [
+        "11"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "7.1",
+      "heading": "License model",
+      "page": 347,
+      "review_group_ids": [
+        "11"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8",
+      "heading": "Menus and dialog boxes",
+      "page": 351,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1",
+      "heading": "Menus",
+      "page": 351,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.1",
+      "heading": "Portal view > Start",
+      "page": 351,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.2",
+      "heading": "Portal view > Couplings",
+      "page": 352,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.3",
+      "heading": "Portal view > Simulation model",
+      "page": 352,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.4",
+      "heading": "Portal view > Automatic model creation",
+      "page": 353,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.5",
+      "heading": "Portal view > Diagnostics & visualization",
+      "page": 354,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.6",
+      "heading": "Project > New project ...",
+      "page": 354,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.7",
+      "heading": "Project > Open...",
+      "page": 355,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.8",
+      "heading": "Project > Close",
+      "page": 356,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.9",
+      "heading": "Project > Save all",
+      "page": 356,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.10",
+      "heading": "Project > Save as...",
+      "page": 356,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.11",
+      "heading": "Project > Archive",
+      "page": 357,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.12",
+      "heading": "Project > Retrieve",
+      "page": 357,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.13",
+      "heading": "Project > Analysis",
+      "page": 358,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.14",
+      "heading": "Project > Exit",
+      "page": 358,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.15",
+      "heading": "Edit > Cut",
+      "page": 358,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.16",
+      "heading": "Edit > Copy",
+      "page": 358,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.17",
+      "heading": "Edit > Paste",
+      "page": 358,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.18",
+      "heading": "Simulation > Initialize",
+      "page": 358,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.19",
+      "heading": "Simulation > Start",
+      "page": 359,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.20",
+      "heading": "Simulation > Pause",
+      "page": 359,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.21",
+      "heading": "Simulation > Single step",
+      "page": 359,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.22",
+      "heading": "Simulation > Multi step",
+      "page": 359,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.23",
+      "heading": "Simulation > Exit",
+      "page": 359,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.24",
+      "heading": "Simulation > Snapshot",
+      "page": 359,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.25",
+      "heading": "Simulation > Backtracks",
+      "page": 359,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.26",
+      "heading": "Simulation > Display simulation load",
+      "page": 360,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.27",
+      "heading": "Window > Tile Horizontally",
+      "page": 360,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.28",
+      "heading": "Window > Tile Vertically",
+      "page": 360,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.29",
+      "heading": "Window > Unsplit",
+      "page": 360,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.30",
+      "heading": "Window > Close all",
+      "page": 360,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.31",
+      "heading": "Automatic model creation > Instantiate templates",
+      "page": 360,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.32",
+      "heading": "Automatic modelling > Automated import",
+      "page": 360,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.33",
+      "heading": "Automatic model creation > Bulk engineering import",
+      "page": 360,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.34",
+      "heading": "Options > Zoom",
+      "page": 361,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.35",
+      "heading": "Options > Assign coupling signals",
+      "page": 361,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.36",
+      "heading": "Options > Properties",
+      "page": 361,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.37",
+      "heading": "Help > Display help",
+      "page": 361,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.38",
+      "heading": "Help > About",
+      "page": 361,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.39",
+      "heading": "Help > SIMIT resources",
+      "page": 361,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.40",
+      "heading": "CTE > Component > New component",
+      "page": 362,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.41",
+      "heading": "CTE > Component > Open",
+      "page": 362,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.42",
+      "heading": "CTE > Component > Close",
+      "page": 362,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.43",
+      "heading": "CTE > Component > Save",
+      "page": 362,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.44",
+      "heading": "CTE > Component > Save as",
+      "page": 362,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.1.45",
+      "heading": "CTE > Component > Exit",
+      "page": 362,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2",
+      "heading": "Dialog boxes",
+      "page": 363,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.1",
+      "heading": "\"Simulation Load\" dialog box",
+      "page": 363,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.2",
+      "heading": "\"Properties\" dialog box",
+      "page": 365,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.3",
+      "heading": "\"Available backtracks\" dialog box",
+      "page": 365,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.4",
+      "heading": "\"PLCSIM Advanced import\" dialog box",
+      "page": 366,
+      "review_group_ids": [
+        "04",
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.5",
+      "heading": "\"Virtual Controller Import\" dialog box",
+      "page": 367,
+      "review_group_ids": [
+        "04",
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.6",
+      "heading": "\"STL import\" dialog box",
+      "page": 369,
+      "review_group_ids": [
+        "04",
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.7",
+      "heading": "\"Importing signal properties\" dialog box",
+      "page": 370,
+      "review_group_ids": [
+        "04",
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.8",
+      "heading": "\"Exporting signal properties\" dialog box",
+      "page": 373,
+      "review_group_ids": [
+        "04",
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.9",
+      "heading": "\"Select project\" dialog box",
+      "page": 374,
+      "review_group_ids": [
+        "01",
+        "02",
+        "03",
+        "10"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.10",
+      "heading": "\"Instantiate templates\" dialog box",
+      "page": 376,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.11",
+      "heading": "\"Bulk engineering import\" dialog box",
+      "page": 377,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.12",
+      "heading": "\"Characteristic\" editor",
+      "page": 378,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.13",
+      "heading": "\"Find & replace\" dialog box",
+      "page": 378,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.14",
+      "heading": "\"Info\" dialog box",
+      "page": 379,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.15",
+      "heading": "\"Print\" dialog box",
+      "page": 379,
+      "review_group_ids": [
+        "06"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.16",
+      "heading": "\"Instantiate template\" dialog box",
+      "page": 380,
+      "review_group_ids": [
+        "09"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.17",
+      "heading": "\"Selection\" dialog box",
+      "page": 380,
+      "review_group_ids": [
+        "04",
+        "05"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.18",
+      "heading": "\"Enumeration\" dialog box (CTE)",
+      "page": 381,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.19",
+      "heading": "\"Manage components\" dialog box (CTE)",
+      "page": 382,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    },
+    {
+      "section": "8.2.20",
+      "heading": "\"Connection type\" dialog box (CTE)",
+      "page": 383,
+      "review_group_ids": [
+        "08"
+      ],
+      "note": "Topical cross-reference, not an individual verified feature status"
+    }
+  ],
+  "implementation_revision": "0.15.3",
+  "v0.15.2_verification": "29/29 portable stages; 334 distinct assertion locations and labels; Windows/MSVC and desktop acceptance not executed.",
+  "v0.15.3_verification": "31/31 portable stages; 370 distinct assertion locations and labels; Windows/MSVC and desktop acceptance not executed."
+}

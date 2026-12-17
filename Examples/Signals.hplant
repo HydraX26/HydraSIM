@@ -1,0 +1,13 @@
+step .1
+object SourceA Constant -1 -1 30 55
+object SourceB Constant -1 -1 30 175
+object Sum ADD -1 -1 220 70
+object Accumulator Integrator -1 -1 410 70
+object Select MinMax -1 -1 220 210
+param SourceA Value 2
+param SourceB Value 3
+signal SourceA Y Sum X1
+signal SourceB Y Sum X2
+signal Sum Y Accumulator X
+signal SourceA Y Select X1
+signal SourceB Y Select X2
