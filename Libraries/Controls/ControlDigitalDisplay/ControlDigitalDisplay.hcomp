@@ -1,0 +1,12 @@
+name ControlDigitalDisplay
+kind signal
+version 1.0
+source Behaviour.hpp
+input Value 0
+visual basic rect 0 0 100 100 8492449 8492449 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 5 4 91 28 3163735 3163735 none - 0 1 "Digital"
+visual basic rect 6 35 88 49 15265779 15265779 none - 0 1 ""
+visual basic text 8 38 85 34 3163735 3163735 text input.Value 0 1 ""
+anchor input.Value 0 50 50
+description "Displays the accepted numeric input without changing the model."

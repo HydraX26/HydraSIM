@@ -1,0 +1,30 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "HydraPLANT", "HydraPLANT\HydraPLANT.vcxproj", "{16624E16-FD04-44F8-97AE-E1F39EA9CFA1}"
+EndProject
+Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "HydraTrace", "HydraTrace\HydraTrace.vcxproj", "{A1D86139-0391-467C-BC56-F1D1246803FA}"
+EndProject
+Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "HydraDEV", "HydraDEV\HydraDEV.vcxproj", "{93D98A6F-B767-44D5-AF8E-E076E79AB212}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{16624E16-FD04-44F8-97AE-E1F39EA9CFA1}.Debug|x64.ActiveCfg = Debug|x64
+		{16624E16-FD04-44F8-97AE-E1F39EA9CFA1}.Debug|x64.Build.0 = Debug|x64
+		{16624E16-FD04-44F8-97AE-E1F39EA9CFA1}.Release|x64.ActiveCfg = Release|x64
+		{16624E16-FD04-44F8-97AE-E1F39EA9CFA1}.Release|x64.Build.0 = Release|x64
+		{A1D86139-0391-467C-BC56-F1D1246803FA}.Debug|x64.ActiveCfg = Debug|x64
+		{A1D86139-0391-467C-BC56-F1D1246803FA}.Debug|x64.Build.0 = Debug|x64
+		{A1D86139-0391-467C-BC56-F1D1246803FA}.Release|x64.ActiveCfg = Release|x64
+		{A1D86139-0391-467C-BC56-F1D1246803FA}.Release|x64.Build.0 = Release|x64
+		{93D98A6F-B767-44D5-AF8E-E076E79AB212}.Debug|x64.ActiveCfg = Debug|x64
+		{93D98A6F-B767-44D5-AF8E-E076E79AB212}.Debug|x64.Build.0 = Debug|x64
+		{93D98A6F-B767-44D5-AF8E-E076E79AB212}.Release|x64.ActiveCfg = Release|x64
+		{93D98A6F-B767-44D5-AF8E-E076E79AB212}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+EndGlobal

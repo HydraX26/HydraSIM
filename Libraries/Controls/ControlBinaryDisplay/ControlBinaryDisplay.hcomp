@@ -1,0 +1,13 @@
+name ControlBinaryDisplay
+kind signal
+version 1.0
+source Behaviour.hpp
+input Value 0
+output Active 0
+visual basic rect 0 0 100 100 8492449 8492449 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 5 4 91 28 3163735 3163735 none - 0 1 "Binary"
+visual basic ellipse 34 35 32 49 8492449 2591572 color output.Active 0 1 ""
+anchor input.Value 0 50 50
+anchor output.Active 100 50 50
+description "Lamp displays a nonzero input in green."

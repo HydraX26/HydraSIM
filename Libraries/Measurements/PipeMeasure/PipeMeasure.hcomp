@@ -1,0 +1,29 @@
+name PipeMeasure
+kind branch
+version 1.0
+source Behaviour.hpp
+param Conductance .01 .000001 1000 0
+unit param Conductance "m3/(s Pa)"
+output Pressure 0
+unit output Pressure "Pa"
+output Flow 0
+unit output Flow "m3/s"
+output MassFlow 0
+unit output MassFlow "kg/s"
+output Temperature 293.15
+unit output Temperature "K"
+visual basic line 0 50 100 0 3492440 3492440 none - 0 1 ""
+visual basic rect 40 34 20 32 3492440 3492440 none - 0 1 ""
+visual basic rect 46 40 8 20 13058896 13058896 none - 0 1 ""
+anchor A 0 50 50
+anchor B 100 50 50
+anchor output.Pressure 40 0 0
+anchor output.Flow 55 0 0
+anchor output.MassFlow 70 0 0
+anchor output.Temperature 85 0 0
+visual link rect 0 0 100 100 14871281 14871281 none - 0 1 ""
+visual link text 2 5 96 90 3492440 3492440 none - 0 1 "PipeMeasure"
+visual window text 3 4 94 18 3492440 3492440 text output.Pressure 0 1 "Pressure (Pa):"
+visual window text 3 24 94 18 3492440 3492440 text output.MassFlow 0 1 "Mass flow (kg/s):"
+visual window text 3 44 94 18 3492440 3492440 text output.Temperature 0 1 "Temperature (K):"
+description "Near-ideal measuring branch with finite linear resistance. Reports mean pressure, signed volume and mass flow, and advected liquid temperature."

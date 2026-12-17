@@ -1,0 +1,8 @@
+name GraphicEllipse
+kind signal
+version 1.0
+source Behaviour.hpp
+param Style 0 0 1 0
+choices Style Blue Gray
+visual basic ellipse 0 0 100 100 3500945 8492449 color param.Style 0 1 ""
+description "Static chart graphic. Edit width, height, style and text (Text only) in offline properties."

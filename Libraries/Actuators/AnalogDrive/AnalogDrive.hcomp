@@ -1,0 +1,31 @@
+name AnalogDrive
+kind signal
+version 1.0
+source Behaviour.hpp
+input Command 0
+unit input Command "%"
+param Mode 0 0 1 1
+choices Mode Manual Automatic
+param ManualPosition 100 0 100 1
+unit param ManualPosition "%"
+param TravelTime 5 .001 3600 1
+unit param TravelTime "s"
+state Actual 100
+unit state Actual "%"
+output Position 100
+unit output Position "%"
+visual basic rect 0 0 100 100 3492440 3492440 none - 0 1 ""
+visual basic rect 2 3 96 94 16777215 16777215 none - 0 1 ""
+visual basic text 5 5 90 30 3492440 3492440 none - 0 1 "ACT"
+visual basic rect 8 44 84 18 14871281 14871281 none - 0 1 ""
+visual basic rect 8 44 84 18 2520264 2520264 width output.Position 0 100 ""
+visual basic text 5 65 90 30 3492440 3492440 text output.Position 0 1 ""
+anchor input.Command 0 50 50
+anchor output.Position 100 50 50
+visual link rect 0 0 100 100 14871281 14871281 none - 0 1 ""
+visual link text 2 5 96 90 3492440 3492440 none - 0 1 "AnalogDrive"
+visual window text 3 4 94 18 3492440 3492440 text output.Position 0 1 "Actual (%):"
+visual window control 3 24 94 18 3492440 3492440 text param.Mode 0 1 "Mode:"
+visual window control 3 44 94 18 3492440 3492440 text param.ManualPosition 0 1 "Manual (%):"
+visual window control 3 64 94 18 3492440 3492440 text param.TravelTime 0 1 "Travel (s):"
+description "Rate-limited analog actuator, 0 to 100 percent. TravelTime is seconds per full stroke; manual mode uses ManualPosition, automatic mode follows the Command input. Actual position can drive a physical valve or pump."

@@ -1,0 +1,16 @@
+name NOT
+kind signal
+version 1.0
+source Behaviour.hpp
+input X 0
+output Y 1
+visual basic rect 0 0 100 100 5263440 5263440 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 12 24 80 40 2383239 2383239 none - 0 1 "NOT"
+anchor input.X 0 50.0 50.0
+anchor output.Y 100 50.0 50.0
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "NOT"
+visual window text 5 10 90 20 2383239 2383239 none - 0 1 "NOT"
+visual window text 5 35 90 20 1523286 1523286 text output.Y 0 1 "Y:"
+description "Boolean inverse of numeric truth value (zero is false)."

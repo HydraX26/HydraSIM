@@ -1,0 +1,24 @@
+name Connector
+kind junction
+version 1.0
+source Behaviour.hpp
+dim in 2 0 16
+dim out 1 1 16
+output P 0
+unit output P "Pa"
+output NetFlow 0
+unit output NetFlow "m3/s"
+output Temperature 293.15
+unit output Temperature "K"
+visual basic line 0 50 100 0 3492440 3492440 none - 0 1 ""
+visual basic line 50 20 0 60 3492440 3492440 none - 0 1 ""
+visual basic ellipse 44 40 12 20 3492440 3492440 none - 0 1 ""
+anchor output.P 100 33.3333 33.3333
+anchor output.NetFlow 100 66.6667 66.6667
+anchor I* 0 20 80
+anchor O* 100 20 80
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "Connector"
+visual window text 5 10 90 20 2383239 2383239 none - 0 1 "Connector"
+visual window text 5 35 90 20 1523286 1523286 text output.P 0 1 "P:"
+description "Ideal pressure junction with variable port counts and no inventory. The solver conserves signed liquid volume and mixes incoming streams by mass-weighted temperature at constant density and heat capacity."

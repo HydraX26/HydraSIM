@@ -1,0 +1,19 @@
+name ControlButton
+kind signal
+version 1.0
+source Behaviour.hpp
+param Trigger 0 0 1 1
+choices Trigger A B
+param Duration 0.2 0.001 60 0
+state LastTrigger -1
+state Remaining 0
+output Y 0
+visual basic rect 0 0 100 100 8492449 8492449 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 5 4 91 28 3163735 3163735 none - 0 1 "Pulse button"
+visual basic rect 12 36 76 48 8492449 2591572 color output.Y 0 1 ""
+visual basic text 8 38 85 34 3163735 3163735 text output.Y 0 1 ""
+anchor output.Y 100 50 50
+visual window text 5 5 90 20 3163735 3163735 none - 0 1 "Pulse button (change trigger)"
+visual window control 8 40 84 38 3163735 3163735 text param.Trigger 0 1 "Trigger:"
+description "Double-click generates a pulse of configured simulation duration. This is a timed button, not a held mouse contact."

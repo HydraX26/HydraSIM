@@ -1,0 +1,136 @@
+name Tank
+kind tank
+version 2.0
+port_model separate
+source Behaviour.hpp
+dim in 2 0 16
+dim out 1 1 16
+param Area 1 .001 100000 0
+unit param Area "m2"
+param Height 5 .001 1000 0
+unit param Height "m"
+param InitialLevel 1 0 1000 0
+unit param InitialLevel "m"
+param SurfacePressure 101325 0 1e9 1
+unit param SurfacePressure "Pa"
+state Volume -1
+unit state Volume "m3"
+output Level 0
+unit output Level "m"
+output LevelFraction 0
+unit output LevelFraction "1"
+output NetFlow 0
+unit output NetFlow "m3/s"
+output Mass 0
+unit output Mass "kg"
+output Pressure 0
+unit output Pressure "Pa"
+output VolumeActual 0
+unit output VolumeActual "m3"
+param InitialTemperature 0 0 2000 0
+unit param InitialTemperature "K (0=medium)"
+param InletElevation 0 0 1000 0
+unit param InletElevation "m"
+param OutletElevation 0 0 1000 0
+unit param OutletElevation "m"
+param I1Height -1 -1 1000 0
+unit param I1Height "m (-1=group)"
+param I2Height -1 -1 1000 0
+unit param I2Height "m (-1=group)"
+param I3Height -1 -1 1000 0
+unit param I3Height "m (-1=group)"
+param I4Height -1 -1 1000 0
+unit param I4Height "m (-1=group)"
+param I5Height -1 -1 1000 0
+unit param I5Height "m (-1=group)"
+param I6Height -1 -1 1000 0
+unit param I6Height "m (-1=group)"
+param I7Height -1 -1 1000 0
+unit param I7Height "m (-1=group)"
+param I8Height -1 -1 1000 0
+unit param I8Height "m (-1=group)"
+param I9Height -1 -1 1000 0
+unit param I9Height "m (-1=group)"
+param I10Height -1 -1 1000 0
+unit param I10Height "m (-1=group)"
+param I11Height -1 -1 1000 0
+unit param I11Height "m (-1=group)"
+param I12Height -1 -1 1000 0
+unit param I12Height "m (-1=group)"
+param I13Height -1 -1 1000 0
+unit param I13Height "m (-1=group)"
+param I14Height -1 -1 1000 0
+unit param I14Height "m (-1=group)"
+param I15Height -1 -1 1000 0
+unit param I15Height "m (-1=group)"
+param I16Height -1 -1 1000 0
+unit param I16Height "m (-1=group)"
+param O1Height -1 -1 1000 0
+unit param O1Height "m (-1=group)"
+param O2Height -1 -1 1000 0
+unit param O2Height "m (-1=group)"
+param O3Height -1 -1 1000 0
+unit param O3Height "m (-1=group)"
+param O4Height -1 -1 1000 0
+unit param O4Height "m (-1=group)"
+param O5Height -1 -1 1000 0
+unit param O5Height "m (-1=group)"
+param O6Height -1 -1 1000 0
+unit param O6Height "m (-1=group)"
+param O7Height -1 -1 1000 0
+unit param O7Height "m (-1=group)"
+param O8Height -1 -1 1000 0
+unit param O8Height "m (-1=group)"
+param O9Height -1 -1 1000 0
+unit param O9Height "m (-1=group)"
+param O10Height -1 -1 1000 0
+unit param O10Height "m (-1=group)"
+param O11Height -1 -1 1000 0
+unit param O11Height "m (-1=group)"
+param O12Height -1 -1 1000 0
+unit param O12Height "m (-1=group)"
+param O13Height -1 -1 1000 0
+unit param O13Height "m (-1=group)"
+param O14Height -1 -1 1000 0
+unit param O14Height "m (-1=group)"
+param O15Height -1 -1 1000 0
+unit param O15Height "m (-1=group)"
+param O16Height -1 -1 1000 0
+unit param O16Height "m (-1=group)"
+param HeatTransferUA 0 0 1e9 1
+unit param HeatTransferUA "W/K"
+param AmbientTemperature 0 0 2000 1
+unit param AmbientTemperature "K (0=medium)"
+input HeatPower 0
+unit input HeatPower "W"
+state LiquidTemperature 0
+unit state LiquidTemperature "K"
+output Temperature 293.15
+unit output Temperature "K"
+output ThermalEnergy 0
+unit output ThermalEnergy "J (0 K reference)"
+output HeatPowerActual 0
+unit output HeatPowerActual "W"
+visual basic ellipse 18 0 64 28 3492440 3492440 none - 0 1 ""
+visual basic ellipse 20 2 60 24 16777215 16777215 none - 0 1 ""
+visual basic rect 18 14 64 72 3492440 3492440 none - 0 1 ""
+visual basic rect 20 14 60 72 16777215 16777215 none - 0 1 ""
+visual basic ellipse 18 72 64 28 3492440 3492440 none - 0 1 ""
+visual basic ellipse 20 74 60 24 16777215 16777215 none - 0 1 ""
+visual basic rect 20 5 60 83 16777215 16777215 none - 0 1 ""
+visual basic rect 22 8 56 80 12836339 12836339 height output.LevelFraction 0 1 ""
+visual basic line 65 14 0 70 3492440 3492440 none - 0 1 ""
+visual basic text 24 32 40 35 3492440 3492440 text output.Level 0 1 "L"
+anchor output.Level 100 25.0 25.0
+anchor output.LevelFraction 100 50.0 50.0
+anchor output.NetFlow 100 75.0 75.0
+anchor I* 0 20 80
+anchor O* 100 20 80
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "Tank"
+visual window text 5 0 90 18 2383239 2383239 none - 0 1 "Tank"
+visual window text 5 35 90 20 1523286 1523286 text output.Level 0 1 "Level:"
+visual window control 10 65 80 25 2383239 2383239 text param.SurfacePressure 0 1 "SurfacePressure:"
+visual window text 5 54 90 14 1523286 1523286 text output.Mass 0 1 "Mass (kg):"
+visual window text 5 21 90 14 1523286 1523286 text output.Temperature 0 1 "Temperature (K):"
+description "Well-mixed constant-area liquid vessel. Independent hydrostatic port pressures. Set group inlet/outlet elevations or individual I1Height..I16Height and O1Height..O16Height; -1 inherits group. InitialTemperature=0 uses plant medium. HeatPower input (W), optional ambient UA. Dry withdrawal, overflow and excessive integration step stop the runtime; no gas or phase change. Temperature and energy integrate with signed advective flow."

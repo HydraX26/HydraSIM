@@ -1,0 +1,23 @@
+name Nozzle
+kind branch
+version 1.0
+source Behaviour.hpp
+param Kvs 10 .000001 100000 0
+unit param Kvs "m3/h"
+output Flow 0
+unit output Flow "m3/s"
+output MassFlow 0
+unit output MassFlow "kg/s"
+output DeltaP 0
+unit output DeltaP "Pa"
+visual basic line 0 50 100 0 3492440 3492440 none - 0 1 ""
+visual basic line 38 25 24 25 3492440 3492440 none - 0 1 ""
+visual basic lineup 38 50 24 25 3492440 3492440 none - 0 1 ""
+visual basic line 38 25 0 50 3492440 3492440 none - 0 1 ""
+anchor A 0 50 50
+anchor B 100 50 50
+visual link rect 0 0 100 100 14871281 14871281 none - 0 1 ""
+visual link text 2 5 96 90 3492440 3492440 none - 0 1 "Nozzle"
+visual window text 3 4 94 18 3492440 3492440 text output.MassFlow 0 1 "Mass flow (kg/s):"
+visual window text 3 24 94 18 3492440 3492440 text output.DeltaP 0 1 "Drop (Pa):"
+description "A two-port liquid fitting with pressure loss calculated from Kvs and density. Supports reverse flow. Use a Connector between successive branches."

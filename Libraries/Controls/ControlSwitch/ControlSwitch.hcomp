@@ -1,0 +1,16 @@
+name ControlSwitch
+kind signal
+version 1.0
+source Behaviour.hpp
+param Position 0 0 1 1
+choices Position Off On
+output Y 0
+visual basic rect 0 0 100 100 8492449 8492449 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 5 4 91 28 3163735 3163735 none - 0 1 "Switch"
+visual basic rect 10 35 80 50 8492449 2591572 color param.Position 0 1 ""
+visual basic text 8 38 85 34 3163735 3163735 text param.Position 0 1 ""
+anchor output.Y 100 50 50
+visual window text 5 5 90 20 3163735 3163735 none - 0 1 "Switch"
+visual window control 8 40 84 38 3163735 3163735 text param.Position 0 1 "Position:"
+description "Toggle the switch online to drive 0 or 1."

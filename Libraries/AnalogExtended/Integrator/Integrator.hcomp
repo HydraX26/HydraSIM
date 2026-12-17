@@ -1,0 +1,21 @@
+name Integrator
+kind signal
+version 1.0
+source Behaviour.hpp
+input X 0
+input Reset 0
+param Gain 1 -1e6 1e6 1
+state Integral 0
+output Y 0
+visual basic rect 0 0 100 100 5263440 5263440 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 12 24 80 40 2383239 2383239 none - 0 1 "INT"
+anchor input.X 0 33.3333 33.3333
+anchor input.Reset 0 66.6667 66.6667
+anchor output.Y 100 50.0 50.0
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "INT"
+visual window text 5 10 90 20 2383239 2383239 none - 0 1 "Integrator"
+visual window text 5 35 90 20 1523286 1523286 text output.Y 0 1 "Y:"
+visual window control 10 65 80 25 2383239 2383239 text param.Gain 0 1 "Gain:"
+description "Integrates Gain times X over simulation time. Reset clears accumulated value on a nonzero step."

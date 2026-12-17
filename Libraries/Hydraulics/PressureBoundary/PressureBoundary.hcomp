@@ -1,0 +1,28 @@
+name PressureBoundary
+kind boundary
+version 1.0
+source Behaviour.hpp
+param Pressure 100000 0 1e9 1
+unit param Pressure "Pa"
+output P 0
+unit output P "Pa"
+output NetFlow 0
+unit output NetFlow "m3/s"
+param Temperature 0 0 2000 1
+unit param Temperature "K (0=medium)"
+output ActualTemperature 293.15
+unit output ActualTemperature "K"
+visual basic ellipse 20 8 60 84 3492440 3492440 none - 0 1 ""
+visual basic ellipse 22 10 56 80 16777215 16777215 none - 0 1 ""
+visual basic text 25 20 50 60 3492440 3492440 none - 0 1 "P"
+visual basic line 0 50 20 0 3492440 3492440 none - 0 1 ""
+anchor output.P 100 33.3333 33.3333
+anchor output.NetFlow 100 66.6667 66.6667
+anchor P 0 50 50
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "PressureBoundary"
+visual window text 5 10 90 20 2383239 2383239 none - 0 1 "PressureBoundary"
+visual window text 5 35 90 20 1523286 1523286 text output.P 0 1 "P:"
+visual window control 10 65 80 25 2383239 2383239 text param.Pressure 0 1 "Pressure:"
+visual window text 5 53 90 12 1523286 1523286 text output.ActualTemperature 0 1 "T (K):"
+description "Prescribed absolute pressure and supply temperature. Temperature=0 inherits plant medium. A sink reports the actual incoming liquid temperature; a supply imposes its configured temperature. Bidirectional."

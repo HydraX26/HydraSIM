@@ -1,0 +1,17 @@
+name ControlAnalogDisplay
+kind signal
+version 1.0
+source Behaviour.hpp
+input Value 0
+param Minimum 0 -1e12 1e12 0
+param Maximum 100 -1e12 1e12 0
+output Fraction 0
+visual basic rect 0 0 100 100 8492449 8492449 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 5 4 91 28 3163735 3163735 none - 0 1 "Analog"
+visual basic rect 12 35 76 45 15265779 15265779 none - 0 1 ""
+visual basic rect 12 35 76 45 3500945 3500945 width output.Fraction 0 1 ""
+visual basic text 8 80 85 20 3163735 3163735 text input.Value 0 1 ""
+anchor input.Value 0 50 50
+anchor output.Fraction 100 50 50
+description "Scales the input between the configured limits; saturates the display outside that range."

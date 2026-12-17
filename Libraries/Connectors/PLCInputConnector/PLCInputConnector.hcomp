@@ -1,0 +1,13 @@
+name PLCInputConnector
+kind signal
+version 1.0
+source Behaviour.hpp
+input X 0
+output Value 0
+visual basic rect 0 0 100 100 2591572 2591572 none - 0 1 ""
+visual basic rect 1 4 98 92 14873318 14873318 none - 0 1 ""
+visual link rect 0 0 100 100 14873318 14873318 none - 0 1 ""
+visual link text 5 5 90 90 2591572 2591572 none - 0 1 "PLC I"
+anchor input.X 0 50 50
+anchor output.Value 100 50 50
+description "PLC I connector; use the Signals task card to assign a coupling tag. The coupling-facing terminal is reserved."

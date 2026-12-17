@@ -1,0 +1,15 @@
+name ControlDigitalInput
+kind signal
+version 1.0
+source Behaviour.hpp
+param Value 0 -1e12 1e12 1
+output Y 0
+visual basic rect 0 0 100 100 8492449 8492449 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 5 4 91 28 3163735 3163735 none - 0 1 "Digital input"
+visual basic rect 5 35 90 49 15265779 15265779 none - 0 1 ""
+visual basic text 8 38 85 34 3163735 3163735 text param.Value 0 1 ""
+anchor output.Y 100 50 50
+visual window text 5 5 90 20 3163735 3163735 none - 0 1 "Digital input"
+visual window control 8 40 84 38 3163735 3163735 text param.Value 0 1 "Value:"
+description "Set a numeric command from the operating window or property inspector."

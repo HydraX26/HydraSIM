@@ -1,0 +1,49 @@
+name Valve
+kind branch
+version 1.0
+source Behaviour.hpp
+param Kvs 10 .000001 100000 0
+unit param Kvs "m3/h"
+param Kv0 .000001 .000001 100000 0
+unit param Kv0 "m3/h"
+param Characteristic 0 0 2 0
+choices Characteristic Linear SquareLaw EqualPercentage
+param Mode 0 0 1 1
+choices Mode Manual Automatic
+param ManualPosition 100 0 100 1
+unit param ManualPosition "%"
+param Rangeability 50 1.01 10000 0
+unit param Rangeability "1"
+input Position 0
+unit input Position "%"
+output Opening 100
+unit output Opening "%"
+output Flow 0
+unit output Flow "m3/s"
+output MassFlow 0
+unit output MassFlow "kg/s"
+output DeltaP 0
+unit output DeltaP "Pa"
+visual basic line 0 50 24 0 3492440 3492440 none - 0 1 ""
+visual basic line 76 50 24 0 3492440 3492440 none - 0 1 ""
+visual basic line 24 22 52 56 3492440 3492440 none - 0 1 ""
+visual basic lineup 24 22 52 56 3492440 3492440 none - 0 1 ""
+visual basic line 24 22 0 56 3492440 3492440 none - 0 1 ""
+visual basic line 76 22 0 56 3492440 3492440 none - 0 1 ""
+visual basic line 50 5 0 45 3492440 3492440 none - 0 1 ""
+visual basic rect 40 2 20 12 3492440 2591572 color output.Opening 0 1 ""
+anchor A 0 50 50
+anchor B 100 50 50
+anchor input.Position 50 0 0
+anchor output.Opening 85 10 10
+anchor output.Flow 100 14 14
+anchor output.MassFlow 100 28 28
+anchor output.DeltaP 100 86 86
+visual link rect 0 0 100 100 14871281 14871281 none - 0 1 ""
+visual link text 2 5 96 90 3492440 3492440 none - 0 1 "Valve"
+visual window text 3 4 94 15.2 3492440 3492440 text output.Opening 0 1 "Position (%):"
+visual window text 3 21.2 94 15.2 3492440 3492440 text output.MassFlow 0 1 "Mass flow (kg/s):"
+visual window text 3 38.4 94 15.2 3492440 3492440 text output.DeltaP 0 1 "Drop (Pa):"
+visual window control 3 55.599999999999994 94 15.2 3492440 3492440 text param.Mode 0 1 "Mode:"
+visual window control 3 72.8 94 15.2 3492440 3492440 text param.ManualPosition 0 1 "Manual position (%):"
+description "Control valve using Kvs (m3/h of water at 1 bar), residual Kv0, and a linear, square-law or equal-percentage characteristic. Manual mode uses ManualPosition; Automatic reads Position from a linked signal (previous accepted cycle). Bidirectional, with small leakage at zero opening."

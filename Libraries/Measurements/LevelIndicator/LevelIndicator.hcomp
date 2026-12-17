@@ -1,0 +1,29 @@
+name LevelIndicator
+kind signal
+version 1.0
+source Behaviour.hpp
+input X 0
+unit input X "m"
+param LowLimit -1e12 -1e12 1e12 1
+unit param LowLimit "m"
+param HighLimit 1e12 -1e12 1e12 1
+unit param HighLimit "m"
+output Value 0
+unit output Value "m"
+output Alarm 0
+visual basic ellipse 4 8 92 84 3492440 3492440 none - 0 1 ""
+visual basic ellipse 6 10 88 80 16777215 16777215 none - 0 1 ""
+visual basic line 8 50 84 0 3492440 3492440 none - 0 1 ""
+visual basic text 12 10 76 38 3492440 3492440 none - 0 1 "LI"
+visual basic text 10 53 80 40 3492440 3492440 text output.Value 0 1 ""
+visual basic rect 3 41 6 18 2591572 13058896 color output.Alarm 0 1 ""
+anchor input.X 0 50 50
+anchor output.Value 100 25 25
+anchor output.Alarm 100 75 75
+visual link rect 0 0 100 100 14871281 14871281 none - 0 1 ""
+visual link text 2 5 96 90 3492440 3492440 none - 0 1 "LevelIndicator"
+visual window text 3 4 94 18 3492440 3492440 text output.Value 0 1 "Value (m):"
+visual window text 3 24 94 18 3492440 3492440 text output.Alarm 0 1 "Limit alarm:"
+visual window control 3 44 94 18 3492440 3492440 text param.LowLimit 0 1 "Low:"
+visual window control 3 64 94 18 3492440 3492440 text param.HighLimit 0 1 "High:"
+description "Signal indicator for a value in m, with high/low limit alarm. Connect X to a matching physical output. It does not alter the flow network or convert units."

@@ -1,0 +1,46 @@
+name Pipe
+kind branch
+version 1.0
+source Behaviour.hpp
+param Length 10 .001 100000 0
+unit param Length "m"
+param Diameter .05 .001 10 0
+unit param Diameter "m"
+param Inclination 0 -90 90 0
+unit param Inclination "deg"
+param QuadraticLoss 0 0 1e18 0
+unit param QuadraticLoss "Pa/(m3/s)^2"
+param DarcyFactor .02 0 1 0
+unit param DarcyFactor "1"
+param MinorLoss 0 0 100000 0
+unit param MinorLoss "1"
+output Flow 0
+unit output Flow "m3/s"
+output Volume 0
+unit output Volume "m3"
+output Reynolds 0
+unit output Reynolds "1"
+output PressureA 0
+unit output PressureA "Pa"
+output PressureB 0
+unit output PressureB "Pa"
+output MassFlow 0
+unit output MassFlow "kg/s"
+output Velocity 0
+unit output Velocity "m/s"
+output Temperature 293.15
+unit output Temperature "K"
+visual basic line 0 50 100 0 3492440 3492440 none - 0 1 ""
+visual basic text 4 2 92 40 3492440 3492440 text output.Flow 0 1 "Q"
+anchor output.Flow 100 16.6667 16.6667
+anchor output.Volume 100 33.3333 33.3333
+anchor output.Reynolds 100 50.0 50.0
+anchor output.PressureA 100 66.6667 66.6667
+anchor output.PressureB 100 83.3333 83.3333
+anchor A 0 50 50
+anchor B 100 50 50
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "Pipe"
+visual window text 5 10 90 20 2383239 2383239 none - 0 1 "Pipe"
+visual window text 5 35 90 20 1523286 1523286 text output.Flow 0 1 "Flow:"
+description "Full single-liquid pipe. Length and diameter define volume and laminar resistance; DarcyFactor and MinorLoss add approximate quadratic losses. Inclination is degrees, positive upward A to B. Flow is signed. No pipe compressibility or thermal storage; liquid temperature is advected without delay."

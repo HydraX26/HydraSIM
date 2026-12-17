@@ -1,0 +1,47 @@
+name Pump
+kind branch
+version 1.0
+source Behaviour.hpp
+param ShutoffPressure 200000 0 1000000000 0
+unit param ShutoffPressure "Pa"
+param NominalFlow 0.01 .000001 100 0
+unit param NominalFlow "m3/s"
+param NominalPressure 100000 0 1000000000 0
+unit param NominalPressure "Pa"
+param Mode 0 0 1 1
+choices Mode Manual Automatic
+param ManualSpeed 100 0 200 1
+unit param ManualSpeed "%"
+input Speed 0
+unit input Speed "%"
+output SpeedActual 100
+unit output SpeedActual "%"
+output Flow 0
+unit output Flow "m3/s"
+output MassFlow 0
+unit output MassFlow "kg/s"
+output PressureRise 0
+unit output PressureRise "Pa"
+visual basic line 0 50 24 0 3492440 3492440 none - 0 1 ""
+visual basic line 76 50 24 0 3492440 3492440 none - 0 1 ""
+visual basic ellipse 24 12 52 76 3492440 3492440 none - 0 1 ""
+visual basic ellipse 26 14 48 72 16777215 16777215 none - 0 1 ""
+visual basic line 36 30 34 20 3492440 3492440 none - 0 1 ""
+visual basic lineup 36 50 34 20 3492440 3492440 none - 0 1 ""
+visual basic line 36 30 0 40 3492440 3492440 none - 0 1 ""
+visual basic ellipse 45 43 10 14 3492440 2591572 color output.SpeedActual 0 1 ""
+anchor A 0 50 50
+anchor B 100 50 50
+anchor input.Speed 50 0 0
+anchor output.SpeedActual 85 10 10
+anchor output.Flow 100 14 14
+anchor output.MassFlow 100 28 28
+anchor output.PressureRise 100 86 86
+visual link rect 0 0 100 100 14871281 14871281 none - 0 1 ""
+visual link text 2 5 96 90 3492440 3492440 none - 0 1 "Pump"
+visual window text 3 4 94 15.2 3492440 3492440 text output.SpeedActual 0 1 "Speed (%):"
+visual window text 3 21.2 94 15.2 3492440 3492440 text output.MassFlow 0 1 "Mass flow (kg/s):"
+visual window text 3 38.4 94 15.2 3492440 3492440 text output.PressureRise 0 1 "Rise (Pa):"
+visual window control 3 55.599999999999994 94 15.2 3492440 3492440 text param.Mode 0 1 "Mode:"
+visual window control 3 72.8 94 15.2 3492440 3492440 text param.ManualSpeed 0 1 "Manual speed (%):"
+description "Approximate centrifugal pump: shutoff pressure scales with speed squared, a signed quadratic resistance represents the pressure-flow curve. Manual speed or automatic linked Speed in percent. No cavitation, check valve, shaft inertia or thermal model."
