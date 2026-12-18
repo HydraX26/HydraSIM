@@ -1,0 +1,35 @@
+# Supply -> valve -> pipe -> tank. The line carries temperature plus two declared variables.
+medium 1000 .001
+medium_details Water 293.15 4200 .6
+step .05
+stream Concentration mix 0 "kg/m3"
+stream Liquid dominant 0 "" Water Glycol Oil
+object Supply PressureBoundary -1 -1 20 120
+object Inlet Valve -1 -1 170 120
+object Line1 Pipe -1 -1 320 140
+object Vessel Tank 1 1 520 100
+object Drain Valve -1 -1 690 120
+object Sink PressureBoundary -1 -1 840 120
+object Probe TemperatureIndicator -1 -1 320 260
+object Strength TemperatureIndicator -1 -1 500 260
+object Sensor LineSensor -1 -1 700 260
+param Supply Pressure 180000
+param Supply Temperature 340
+supply Supply Concentration 5
+supply Supply Liquid 1
+param Line1 Length 5
+param Line1 Diameter .05
+param Vessel InitialLevel 1
+param Vessel InitialTemperature 290
+param Drain ManualPosition 20
+param Sink Pressure 101325
+link Supply P Inlet A
+link Inlet B Line1 A
+link Line1 B Vessel I1
+link Vessel O1 Drain A
+link Drain B Sink P
+signal Line1 Tap1 Probe X
+signal Line1 Tap1 Strength X
+signal Vessel Contents Sensor Line
+pick Line1 Tap1 Probe X Temperature
+pick Line1 Tap1 Strength X Concentration

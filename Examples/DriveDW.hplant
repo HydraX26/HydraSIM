@@ -1,0 +1,15 @@
+step .05
+hwstation "Demo300" "S7300" "CPU 315-2 PN/DP" "6ES7 315-2EH14-0AB0" "" "" "" "Example"
+hwio "Demo300" "PAD256" "DWORD" "DriveCommand" "Drive" "Telegram" "Command code and speed setpoint"
+hwio "Demo300" "PED256" "DWORD" "DriveStatus" "Drive" "Telegram" "State code and actual speed"
+object CommandDW PLCOutputConnector -1 -1 40 80
+appearance CommandDW 170 32 ""
+object Drive DriveDW -1 -1 290 60
+object StatusDW PLCInputConnector -1 -1 470 70
+appearance StatusDW 170 32 ""
+signal CommandDW Y Drive Command
+signal Drive Status StatusDW X
+plctag DriveCommand command uint32 0 CommandDW Value 3
+s7bind DriveCommand "Demo300" "PAD256" 0 0
+plctag DriveStatus feedback uint32 0 StatusDW Value 4
+s7bind DriveStatus "Demo300" "PED256" 0 0
