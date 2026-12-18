@@ -219,7 +219,11 @@ public:
               std::to_string(green)+" green pixels of 81 at screen ("+std::to_string(center.x)+","+std::to_string(center.y)+")",true);
     }
     void click(int id){
-        auto h=control(id);until([&]{return IsWindowVisible(h)&&IsWindowEnabled(h)&&IsWindowEnabled(main);},"enabled button "+utf8(caption(h)));
+        auto h=control(id);until([&]{return IsWindowEnabled(h)&&IsWindowEnabled(main);},"enabled button "+utf8(caption(h)));
+        if(!IsWindowVisible(h)){
+            // The SIMIT layout reaches this command from the menu, tree or toolbar icon instead of a visible text button.
+            mark();rec.action("Invoke "+utf8(caption(h))+" ["+std::to_string(id)+"]");post(main,WM_COMMAND,MAKEWPARAM(id,BN_CLICKED),reinterpret_cast<LPARAM>(h));
+            trace("Button handler entered ["+std::to_string(id)+"]");rec.clicked[rec.app].insert(id);return;}
         RECT b{};GetClientRect(h,&b);mark();pointerClick(h,{b.right/2,b.bottom/2},"Click "+utf8(caption(h)));
         trace("Button handler entered ["+std::to_string(id)+"]");rec.clicked[rec.app].insert(id);
     }
@@ -239,9 +243,21 @@ public:
         std::string observed;until([&]{std::ifstream f(logfile,std::ios::binary);if(!f)return false;f.seekg(static_cast<std::streamoff>(logOffset));std::string line;while(std::getline(f,line))if(line.find(token)!=line.npos){observed=line;return true;}return false;},"new trace event "+token,ms);
         rec.write("Trace records "+token,token,observed,true);
     }
-    HWND dialog(std::wstring title,LPCWSTR klass=L"HydraEditForm"){
-        HWND h{};until([&]{h=window(klass,title);return h!=nullptr;},"dialog "+utf8(title));rec.action("Observe "+utf8(caption(h)));return h;
+    HWND dialog(std::wstring title,LPCWSTR klass=L"HydraDockedForm"){
+        // Named prompts are tables docked in the window; only the system file pickers are separate windows.
+        HWND h{};until([&]{h=title.empty()?window(klass,title):FindWindowExW(main,nullptr,L"HydraDockedForm",title.c_str());return h!=nullptr;},"dialog "+utf8(title));rec.action("Observe "+utf8(caption(h)));return h;
     }
+    // Changes one table cell through the same in-place editor a click opens.
+    void cellValue(UINT open,int row,int column,bool general,const std::wstring& s){
+        post(main,open,WPARAM(row),open==WM_APP+23?MAKELPARAM(column,general):LPARAM(column));
+        HWND editor{};until([&]{editor=GetDlgItem(main,CELLEDITOR);return editor!=nullptr;},"cell editor");
+        if(_wcsicmp(cls(editor).c_str(),L"ComboBox")==0){auto i=send(editor,CB_FINDSTRINGEXACT,WPARAM(-1),(LPARAM)s.c_str());if(i==CB_ERR)throw Error("Missing choice "+utf8(s));send(editor,CB_SETCURSEL,i);}
+        else send(editor,WM_SETTEXT,0,(LPARAM)s.c_str());
+        rec.action("Set cell "+std::to_string(column+1)+" = "+utf8(s));post(editor,WM_KEYDOWN,VK_RETURN);
+        until([&]{return !IsWindow(editor);},"cell to close");
+    }
+    void tagCell(int column,const std::wstring& s){cellValue(WM_APP+22,0,column,false,s);}
+    void varCell(int row,int column,const std::wstring& s){cellValue(WM_APP+23,row,column,false,s);}
     void value(HWND h,int index,const std::wstring& s){
         auto field=GetDlgItem(h,1000+index);if(!field)throw Error("Missing form field "+std::to_string(index));
         if(_wcsicmp(cls(field).c_str(),L"ComboBox")==0){auto i=send(field,CB_FINDSTRINGEXACT,WPARAM(-1),(LPARAM)s.c_str());if(i==CB_ERR)throw Error("Missing choice "+utf8(s));send(field,CB_SETCURSEL,i);}
@@ -273,17 +289,21 @@ public:
     void devPage(int page){
         auto nav=control(DEVNAV);rec.action("Select component page "+std::to_string(page+1));
         check("Component navigation native tree","SysTreeView32",utf8(cls(nav)),_wcsicmp(cls(nav).c_str(),L"SysTreeView32")==0);
-        auto root=send(nav,TVM_GETNEXTITEM,TVGN_ROOT);auto item=send(nav,TVM_GETNEXTITEM,TVGN_CHILD,root);for(int i=0;i<page&&item;++i)item=send(nav,TVM_GETNEXTITEM,TVGN_NEXT,item);
+        // Pages as in the CTE tree: 0 General, 1 Connectors, 2 Cyclic calculation, 3..5 Basic symbol / Link / Operating window, 6 raw definition.
+        if(page==6){menu(RAWDEF);view(415,true);view(SOURCEGUTTER,false);return;}
+        auto child=[&](LRESULT parent,int index){auto item=send(nav,TVM_GETNEXTITEM,TVGN_CHILD,parent);for(int i=0;i<index&&item;++i)item=send(nav,TVM_GETNEXTITEM,TVGN_NEXT,item);return item;};
+        auto root=send(nav,TVM_GETNEXTITEM,TVGN_ROOT);
+        auto item=page<=1?child(root,page):page==2?child(child(root,3),2):child(child(root,4),page-3);
         if(!item)throw Error("Component navigation page not found");treeClick(nav,item,"Select actual component navigation page "+std::to_string(page+1));
-        view(page==0?DEVGENERALGRID:page==1?DEVGRID:page==2?417:page==6?415:420,true);
-        expect("HydraDEV page tabs follow tree selection",[&]{return send(control(DEVTABS),TCM_GETCURSEL)==page;},"matching page");
+        view(page==0?DEVFORM:page==1?DEVGRID:page==2?417:420,true);
         view(SOURCEGUTTER,page==2);
     }
     void taskPage(int page){
-        auto tab=control(TASKTABS);rec.action("Select task tab "+std::to_string(page+1));
-        send(tab,WM_KEYDOWN,VK_HOME);while(send(tab,TCM_GETCURSEL)>page){auto old=send(tab,TCM_GETCURSEL);send(tab,WM_KEYDOWN,VK_LEFT);if(send(tab,TCM_GETCURSEL)==old)throw Error("Tab key did not move");}
-        while(send(tab,TCM_GETCURSEL)<page){auto old=send(tab,TCM_GETCURSEL);send(tab,WM_KEYDOWN,VK_RIGHT);if(send(tab,TCM_GETCURSEL)==old)throw Error("Tab key did not move");}
-        view(page==0||page==4||page==5?LIBLIST:page==1?SIGNALTABLE:PLCTABLE,true);
+        // Old task tab numbers mapped to the SIMIT cards on the right edge: 0 Components, 1 Signals, 4 Controls, 5 Graphic.
+        // Page 3 (the PLC tab) no longer exists; its commands are reached from the Couplings tree, so nothing is selected.
+        rec.action("Select task card for page "+std::to_string(page+1));if(page==3)return;
+        const int card=page==0?0:page==1?6:page==4?1:page==5?3:page==6?2:0;send(main,WM_APP+31,WPARAM(card));
+        view(page==1?SIGNALTABLE:LIBLIST,true);
     }
     void contextMenu(int id,int command){
         auto h=control(id);rec.action("Open keyboard context menu");
@@ -442,13 +462,13 @@ void plantDocuments(Session& s){
     s.check("Filtered Basic library has a category and component leaf","Tree hierarchy",leaf?"Found":"Missing",leaf!=0);s.treeClick(lib,leaf,"Select actual filtered library component");s.expect("Library leaf selected",[&]{return send(lib,TVM_GETNEXTITEM,TVGN_CARET)==leaf;},"Selected leaf");s.verifyTreeIcon(lib,leaf);s.contextMenu(LIBLIST,LIBEDIT);
     for(int page:{4,5}){s.taskPage(page);auto palette=s.control(LIBLIST);auto root=send(palette,TVM_GETNEXTITEM,TVGN_ROOT);auto group=send(palette,TVM_GETNEXTITEM,TVGN_CHILD,root);auto item=send(palette,TVM_GETNEXTITEM,TVGN_CHILD,group);s.check("Palette tree has real insertable leaf","Present",item?"Present":"Missing",item!=0);auto before=hydra::parsePlant(s.draft()).objects.size();s.treeClick(palette,item,"Insert standalone palette object using native mouse",true);s.expect("Palette insertion changes persisted draft",[&]{return hydra::parsePlant(s.draft()).objects.size()==before+1;},"One new chart object");}
     s.taskPage(0);
-    s.check("Executable displays release identity","P154-SIGNALS-05",utf8(caption(s.main)),caption(s.main).find(L"P154-SIGNALS-05")!=std::wstring::npos);
+    s.check("Executable displays release identity","P170-SIMIT-01",utf8(caption(s.main)),caption(s.main).find(L"P170-SIMIT-01")!=std::wstring::npos);
 }
 void workspaceMatrix(Session& s){
     s.menu(EXAMPLE_SIGNAL);s.contains(415,L"SourceA");
-    auto tree=s.control(NAV);auto root=send(tree,TVM_GETNEXTITEM,TVGN_ROOT);auto manager=send(tree,TVM_GETNEXTITEM,TVGN_CHILD,root);auto folder=send(tree,TVM_GETNEXTITEM,TVGN_NEXT,manager);auto station=send(tree,TVM_GETNEXTITEM,TVGN_CHILD,folder);
+    auto tree=s.control(NAV);auto root=send(tree,TVM_GETNEXTITEM,TVGN_ROOT);auto manager=send(tree,TVM_GETNEXTITEM,TVGN_CHILD,root);auto folder=send(tree,TVM_GETNEXTITEM,TVGN_NEXT,manager);auto station=send(tree,TVM_GETNEXTITEM,TVGN_NEXT,send(tree,TVM_GETNEXTITEM,TVGN_CHILD,folder)); /* first child is "New coupling" */
     s.treeClick(tree,manager,"Double-click project manager in navigation",true);s.view(PROJECTTABLE,true);s.view(418,false);s.click(VIEWOFF);s.view(418,true);
-    root=send(tree,TVM_GETNEXTITEM,TVGN_ROOT);manager=send(tree,TVM_GETNEXTITEM,TVGN_CHILD,root);folder=send(tree,TVM_GETNEXTITEM,TVGN_NEXT,manager);station=send(tree,TVM_GETNEXTITEM,TVGN_CHILD,folder);s.treeClick(tree,station,"Double-click station in project navigation",true);s.view(TAGTABLE,true);s.view(418,false);s.click(TAGCLOSE);s.view(418,true);
+    root=send(tree,TVM_GETNEXTITEM,TVGN_ROOT);manager=send(tree,TVM_GETNEXTITEM,TVGN_CHILD,root);folder=send(tree,TVM_GETNEXTITEM,TVGN_NEXT,manager);station=send(tree,TVM_GETNEXTITEM,TVGN_NEXT,send(tree,TVM_GETNEXTITEM,TVGN_CHILD,folder)); /* first child is "New coupling" */s.treeClick(tree,station,"Double-click station in project navigation",true);s.view(TAGTABLE,true);s.view(418,false);s.click(TAGCLOSE);s.view(418,true);
     // Existing editor windows remain reachable by native tab keyboard navigation.
     s.count(EDITORTABS,TCM_GETITEMCOUNT,2);auto tabs=s.control(EDITORTABS);
     send(tabs,WM_KEYDOWN,VK_RIGHT);s.view(PROJECTTABLE,true);s.view(418,false);
@@ -512,7 +532,7 @@ void runtime(Session& s){
     s.click(TAGCONFIG);auto config=s.dialog(L"Local virtual PLC configuration");s.dismiss(config,IDCANCEL);
     s.click(TAGIMPORT);s.cancelFile();
     s.click(TAGCSVIMPORT);s.cancelFile();s.click(TAGCSVEXPORT);s.cancelFile();
-    s.click(TAGADD);s.dismiss(s.dialog(L"PLC tag direction"));auto pending=s.dialog(L"PLC tag properties");s.value(pending,0,L"FutureCommand");s.value(pending,1,L"Unassigned (declare tag only)");s.value(pending,2,L"BOOL");s.value(pending,3,L"100");s.dismiss(pending);s.contains(415,L"plctag FutureCommand command bool 100 - - 3");s.count(TAGTABLE,LVM_GETITEMCOUNT,8);
+    s.click(TAGADD);s.count(TAGTABLE,LVM_GETITEMCOUNT,8);send(s.control(TAGFILTER),WM_SETTEXT,0,(LPARAM)L"Tag1");s.count(TAGTABLE,LVM_GETITEMCOUNT,1);s.tagCell(0,L"FutureCommand");send(s.control(TAGFILTER),WM_SETTEXT,0,(LPARAM)L"FutureCommand");s.tagCell(2,L"BOOL");s.tagCell(1,L"100");s.contains(415,L"plctag FutureCommand command bool 100 - - 3");send(s.control(TAGFILTER),WM_SETTEXT,0,(LPARAM)L"");s.count(TAGTABLE,LVM_GETITEMCOUNT,8);
     s.click(TAGCLOSE);s.click(CHARTADD);auto blank=s.dialog(L"New chart");s.value(blank,0,L"ConnectorFixture");s.dismiss(blank);s.trace("Created ConnectorFixture");s.taskPage(1);
     send(s.control(SIGNALSEARCH),WM_SETTEXT,0,(LPARAM)L"FutureCommand");s.count(SIGNALTABLE,LVM_GETITEMCOUNT,1);s.dragSignalRowToBlankChart();
     s.expect("Actual signal drag creates independent command connector",[&]{auto p=hydra::parsePlant(s.draft());auto tag=std::find_if(p.plcTags.begin(),p.plcTags.end(),[](auto& t){return t.symbol=="FutureCommand";});return tag!=p.plcTags.end()&&hydra::tagBound(*tag)&&std::any_of(p.objects.begin(),p.objects.end(),[&](auto& o){return o.id==tag->mapping.object&&o.type=="PLCOutputConnector"&&o.chart=="ConnectorFixture";});},"Placed connector and persisted tag assignment");
@@ -522,9 +542,9 @@ void runtime(Session& s){
     auto filter=s.control(TAGFILTER);send(filter,WM_SETTEXT,0,(LPARAM)L"Sum_X1");s.count(TAGTABLE,LVM_GETITEMCOUNT,1);
     auto table=s.control(TAGTABLE);send(table,WM_KEYDOWN,VK_HOME);
     s.expect("Filtered tag selected",[&]{return IsWindowEnabled(s.control(TAGEDIT));},"Edit enabled for one tag");
-    s.click(TAGEDIT);s.dismiss(s.dialog(L"PLC tag direction"),IDCANCEL);
+    s.click(TAGEDIT);s.expect("Edit opens the symbol cell",[&]{return GetDlgItem(s.main,CELLEDITOR)!=nullptr;},"cell editor");post(GetDlgItem(s.main,CELLEDITOR),WM_KEYDOWN,VK_ESCAPE);
     s.click(TAGDELETE);s.count(TAGTABLE,LVM_GETITEMCOUNT,0);s.click(UNDO);s.count(TAGTABLE,LVM_GETITEMCOUNT,1);s.click(REDO);s.count(TAGTABLE,LVM_GETITEMCOUNT,0);
-    s.click(TAGADD);s.dismiss(s.dialog(L"PLC tag direction"));auto tag=s.dialog(L"PLC tag properties");s.value(tag,0,L"Sum_X1");s.value(tag,1,L"Sum.X1 [input]");s.value(tag,2,L"REAL32");s.value(tag,3,L"0");s.dismiss(tag);s.contains(415,L"plctag Sum_X1 command real32 0 Sum X1 3");
+    s.click(TAGADD);s.count(TAGTABLE,LVM_GETITEMCOUNT,1);s.tagCell(0,L"Sum_X1");send(filter,WM_SETTEXT,0,(LPARAM)L"Sum_X1");s.tagCell(3,L"Sum.X1 [input]");s.contains(415,L"plctag Sum_X1 command real32 0 Sum X1 3");
     send(filter,WM_SETTEXT,0,(LPARAM)L"");s.count(TAGTABLE,LVM_GETITEMCOUNT,7);s.evidence("coupling-editor");
     s.click(COMPILE);s.trace("Prepared revision ready",180000);
     s.click(LOAD);s.dismiss(s.dialog(L"Native deployment",L"#32770"),IDYES);s.trace("Activated ");
@@ -594,15 +614,17 @@ void enumAuthoring(Session& s){
 void component(Session& s){
     s.check("Maximized startup","maximized",IsZoomed(s.main)?"maximized":"restored",IsZoomed(s.main)!=FALSE);
     s.click(OPEN);s.file("Libraries/Standard/Constant/Constant.hcomp");s.contains(415,L"name Constant");
-    s.click(NEW);auto f=s.dialog(L"New library component");s.value(f,0,L"DesktopProbe");s.dismiss(f);s.trace("Created component draft DesktopProbe");
-    s.click(DEVGENERAL);f=s.dialog(L"Component properties");s.value(f,11,L"Acceptance fixture");s.dismiss(f);s.contains(415,L"Acceptance fixture");
-    s.devPage(1);s.click(DEVFIELD);f=s.dialog(L"Add or replace variable");s.value(f,0,L"output");s.value(f,1,L"Y");s.dismiss(f);s.trace("Updated output Y");s.count(DEVGRID,LVM_GETITEMCOUNT,1);
-    s.click(DEVFIELD);f=s.dialog(L"Add or replace variable");s.value(f,1,L"Scratch");s.dismiss(f);s.trace("Updated param Scratch");
-    s.click(DEVREMOVE);f=s.dialog(L"Remove variable");s.value(f,1,L"Scratch");s.dismiss(f);s.trace("Removed param Scratch");s.count(DEVGRID,LVM_GETITEMCOUNT,1);
-    s.devPage(2);s.contains(417,L"component_DesktopProbe");s.menu(SOURCEGOTO);f=s.dialog(L"Go to source line");s.value(f,0,L"2");s.dismiss(f);
-    s.menu(SOURCEFIND);f=s.dialog(L"Find in C++ behaviour");s.value(f,0,L"calculate");s.dismiss(f);
+    s.click(NEW);s.trace("Created component draft NewComponent");
+    // General page: the name is edited in place and applied when the field loses focus.
+    s.devPage(0);{auto name=s.control(DEVFORM);send(name,WM_SETTEXT,0,(LPARAM)L"DesktopProbe");send(s.main,WM_COMMAND,MAKEWPARAM(DEVFORM,EN_KILLFOCUS),(LPARAM)name);}s.contains(415,L"name DesktopProbe");
+    // Connectors grid: the last row is the "*" new row.
+    s.devPage(1);s.click(DEVFIELD);s.count(DEVGRID,LVM_GETITEMCOUNT,2);s.varCell(0,3,L"OUT");s.varCell(0,1,L"Y");s.trace("Updated Y");
+    s.click(DEVFIELD);s.count(DEVGRID,LVM_GETITEMCOUNT,3);s.varCell(0,1,L"Scratch");s.trace("Updated Scratch");
+    send(s.control(DEVGRID),WM_KEYDOWN,VK_HOME);s.click(DEVREMOVE);s.trace("Deleted Scratch");s.count(DEVGRID,LVM_GETITEMCOUNT,2);
+    s.devPage(2);s.contains(417,L"Runs every time slice");HWND f=nullptr;s.menu(SOURCEGOTO);f=s.dialog(L"Go to source line");s.value(f,0,L"1");s.dismiss(f);
+    s.menu(SOURCEFIND);f=s.dialog(L"Find in C++ behaviour");s.value(f,0,L"slice");s.dismiss(f);
     DWORD a{},b{};send(s.control(417),EM_GETSEL,(WPARAM)&a,(LPARAM)&b);
-    s.check("Find selects token","9 UTF-16 characters",std::to_string(b-a),b-a==9);
+    s.check("Find selects token","5 UTF-16 characters",std::to_string(b-a),b-a==5);
     s.devPage(3);s.click(DEVVIEWADD);f=s.dialog(L"Vector primitive (coordinates 0..100)");s.value(f,2,L"10 10 40 30");s.dismiss(f);s.contains(415,L"visual basic rect 10 10 40 30");
     s.click(DEVVIEWEDIT);f=s.dialog(L"Select visualization");s.value(f,3,L"1");s.dismiss(f);f=s.dialog(L"Vector primitive (coordinates 0..100)");s.value(f,2,L"15 12 40 30");s.dismiss(f);s.contains(415,L"visual basic rect 15 12 40 30");
     s.click(DEVVIEWANCHOR);f=s.dialog(L"Connector anchor (0..100)");s.value(f,0,L"output.Y");s.value(f,2,L"100");s.value(f,3,L"50");s.value(f,4,L"50");s.dismiss(f);s.contains(415,L"anchor output.Y 100 50 50");
@@ -612,11 +634,11 @@ void component(Session& s){
     for(int page:{4,5,6})s.devPage(page);
     s.click(REFRESH);s.trace("Definition valid: DesktopProbe");
     s.click(SAVE);s.file("exports/DesktopProbe.hcomp");s.trace("Saved ");
-    auto source=readIf("exports/Behaviour.hpp");s.check("Saved behaviour retains separate lines","at least four lines",source,std::count(source.begin(),source.end(),'\n')>=4);
+    auto source=readIf("exports/Behaviour.simit");s.check("Saved behaviour retains separate lines","at least four lines",source,std::count(source.begin(),source.end(),'\n')>=4);
     s.click(COMPILE);s.trace("Build result:",180000);
     s.menu(DEVTEST);s.trace("Build result:",180000);
     s.click(PUBLISH);s.trace("Published DesktopProbe",180000);
-    s.check("Published binary and source","definition, behaviour and DLL","inspect isolated library",fs::exists("Libraries/User/DesktopProbe/DesktopProbe.dll")&&fs::exists("Libraries/User/DesktopProbe/DesktopProbe.hcomp")&&fs::exists("Libraries/User/DesktopProbe/Behaviour.hpp"));
+    s.check("Published binary and source","definition, behaviour and DLL","inspect isolated library",fs::exists("Libraries/User/DesktopProbe/DesktopProbe.dll")&&fs::exists("Libraries/User/DesktopProbe/DesktopProbe.hcomp")&&fs::exists("Libraries/User/DesktopProbe/Behaviour.simit"));
 }
 }
 int runDesktop(){

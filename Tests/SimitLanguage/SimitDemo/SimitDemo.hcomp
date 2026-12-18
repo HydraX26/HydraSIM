@@ -1,0 +1,46 @@
+name SimitDemo
+kind signal
+version 1.0
+language simit
+source Behaviour.simit
+enum Mode Off Manual Auto
+conntype HEAT uid "HydraSIM.Test.Heat"
+ctsignal HEAT forward analog T
+ctsignal HEAT backward analog Q
+input U 10
+input A1 1
+input A2 2
+input A3 4
+param Tau 2 0.001 1000 1
+param Gain 1 -1000 1000 1
+param OpMode 2 0 2 1
+datatype param OpMode Mode
+param Curve 0 0 0 0
+datatype param Curve characteristic
+textdefault Curve "0 0; 10 100"
+param Tag 0 0 0 0
+datatype param Tag text
+textdefault Tag "Demo#1"
+state X 0
+continuous X
+state Count 0
+datatype state Count integer
+state Run 0
+datatype state Run binary
+state H1 0
+state H2 0
+state H3 0
+output Y 0
+output Sum 0
+output Diff 0
+output Lim 0
+output Mapped 0
+output Sel 0
+output TagLen 0
+output Back 0
+output V1 0
+output V2 0
+output V3 0
+output Heat 0
+type output Heat HEAT
+description "Translator test: SIMIT behaviour syntax with functions, blocks, a continuous state, enumerations, vectors, a characteristic, a text parameter and a complex connector."

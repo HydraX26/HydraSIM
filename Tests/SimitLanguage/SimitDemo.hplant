@@ -1,0 +1,5 @@
+step .01
+object D SimitDemo -1 -1 40 60
+object P SimitPeer -1 -1 300 60
+signal D Heat P Heat
+ptext D Tag "Pump #7"

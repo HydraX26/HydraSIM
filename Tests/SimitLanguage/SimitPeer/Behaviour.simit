@@ -1,0 +1,2 @@
+Heat.Q = Heat.T * K;
+Echo = Heat.T;

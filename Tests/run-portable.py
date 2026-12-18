@@ -61,21 +61,25 @@ with tempfile.TemporaryDirectory() as temp:
     tmp=Path(temp)
     exe=tmp/"core"
     includes=["-I"+str(root/"Shared")]
-    sources=[root/"Shared"/(n+".cpp") for n in ("Model","VisualModel","Engineering","Generate","Runtime","Trace","Coupling","ModbusServer")]
+    sources=[root/"Shared"/(n+".cpp") for n in ("Model","VisualModel","Engineering","Generate","Runtime","Trace","Coupling","ModbusServer","SimitLang","Script")]
     built=run("Build native test executable",[compiler,"-std=c++20","-O1","-pthread",*includes,root/"Tests/CoreTests.cpp",root/"Tests/CouplingTests.cpp",*sources,"-ldl","-o",exe],tmp)
     emit=run("Validate core and generate component plants",[exe,"--emit-library",tmp],tmp,built)
     blank=run("Generate empty plant",[exe,"--emit",tmp/"Empty.cpp"],tmp,built)
-    for name in ("Empty","WiredSum","CrossChartSum","All","Signals","Hydraulics","ChemBasic","ThermalMixing","VirtualPLC","ControlsAndGraphics","PLCConnectors"):
+    for name in ("Empty","WiredSum","CrossChartSum","All","Signals","Hydraulics","ChemBasic","ThermalMixing","VirtualPLC","ControlsAndGraphics","PLCConnectors","PipeLines"):
         module=tmp/(name+".so")
         ok=run("Compile "+name,[compiler,"-std=c++20","-O1","-fPIC","-shared",*includes,tmp/(name+".cpp"),"-o",module],tmp,blank if name=="Empty" else emit)
         mode={"Empty":"--module","WiredSum":"--wired-sum","CrossChartSum":"--wired-sum","ControlsAndGraphics":"--palette-module","PLCConnectors":"--connector-module"}.get(name,"--library-module")
         run("Execute "+name,[exe,mode,module],tmp,ok)
         if name=="Signals":
             run("Runtime clock, pause, recovery and revision replacement",[exe,"--lifecycle-module",module],tmp,ok)
+            run("SIMIT scripts",[exe,"--script-module",module],tmp,ok)
         if name in ("VirtualPLC","ThermalMixing"):
             run("Snapshot, trend and rollback · "+name,[exe,"--experiment-module",module],tmp,ok)
         if name=="VirtualPLC":
             run("Local PLC mapping and loopback TCP",[exe,"--coupling-module",module],tmp,ok)
+    simit=tmp/"SimitDemo.so"
+    ok=run("Compile SIMIT behaviour language plant",[compiler,"-std=c++20","-O1","-fPIC","-shared",*includes,tmp/"SimitDemo.cpp","-o",simit],tmp,emit)
+    run("Execute SIMIT behaviour language plant",[exe,"--simit-module",simit],tmp,ok)
     override=tmp/"ProjectOverride.so"
     ok=run("Compile project-local component override",[compiler,"-std=c++20","-O1","-fPIC","-shared",*includes,tmp/"ProjectOverride"/"plant.cpp","-o",override],tmp,emit)
     run("Execute project-local component override",[exe,"--project-override",override],tmp,ok)

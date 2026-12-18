@@ -1,0 +1,48 @@
+//#section Functions
+FUNCTION SumDiff (analog s, analog d) : (analog a, analog b)
+  s = a + b;
+  d = a - b;
+END_FUNCTION
+FUNCTION Clamp (analog y) : (analog x, analog lo, analog hi)
+  if (x < lo) y = lo;
+  else if (x > hi) y = hi;
+  else y = x;
+END_FUNCTION
+//#section Initialization
+X = 0.0;
+Count = 0;
+_printlog("init " + Tag);
+//#section Cyclic calculation
+analog local;
+/* Blocks run in dependency order, not in the order written:
+   Y is read here before the block that sets it. */
+Mapped = _characteristic(Curve, Y);
+BLOCK
+  // first-order lag: Tau * dX/dt = Gain * U - X
+  $X = (Gain * U - X) / Tau;
+END_BLOCK
+BLOCK
+  if (@X > 100.0) #X = 100.0;
+END_BLOCK
+BLOCK
+  Y = @X;
+END_BLOCK
+BLOCK
+  (Sum, Diff) = SumDiff(A[0], A[1]);
+  Lim = Clamp(Sum + A[2], 0.0, 5.0);
+END_BLOCK
+BLOCK
+  @Count = Count + 1;
+  @Run = Count >= 3 AND OpMode == 'Mode.Auto';
+END_BLOCK
+@H[k: ALL] = A[k] * 2.0;
+V[i: 0 TO 2] = A[i] + i;
+Sel = {OpMode = Mode.Off: -1; OpMode = Mode.Manual: 0; ELSE 1};
+TagLen = Tools.StringLength(Tag + "x");
+Heat.T = Y;
+local = Heat.Q;
+Back = local;
+BLOCK
+  if (Run) _message("WARNING", "Demo running", True);
+  else _message("WARNING", "Demo running", False);
+END_BLOCK

@@ -1,0 +1,13 @@
+name SimitPeer
+kind signal
+version 1.0
+language simit
+source Behaviour.simit
+conntype HEAT uid "HydraSIM.Test.Heat"
+ctsignal HEAT forward analog T
+ctsignal HEAT backward analog Q
+input Heat 0
+type input Heat HEAT
+param K 0.5 0 10 1
+output Echo 0
+description "Translator test: the receiving end of a complex HEAT connection."

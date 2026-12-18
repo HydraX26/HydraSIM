@@ -1,6 +1,10 @@
+#include "S7Link.hpp"
+#include "HardwareImport.hpp"
 #include "VectorPath.hpp"
+#include "ProjectArchive.hpp"
 #include "CheckReport.hpp"
 #include "Model.hpp"
+#include "SimitLang.hpp"
 #include "PinWiring.hpp"
 #include "TrendFile.hpp"
 #include "EditorTests.hpp"
@@ -28,6 +32,7 @@
 #endif
 #include <windows.h>
 #include "Runtime.hpp"
+#include <thread>
 #else
 #include <dlfcn.h>
 #endif
@@ -58,7 +63,15 @@ int main(int argc,char** argv)
     auto search=ui::libraryGroups(entries,1,"CONSTANT");check(search.size()==1&&search[0].categories.size()==1&&search[0].categories.at("Standard")==std::vector<std::string>{"Constant"},"Case-insensitive tree search, basic scope");
     auto used=ui::libraryGroups(entries,4,"");check(used.size()==1&&used[0].categories.at("Local").front()=="LocalType","Project tree includes actual local types even when unused");
     check(ui::libraryGroups(entries,2,"no_match")[0].categories.empty(),"Empty filter retains root without fake leaves");
-    check(std::string(ui::releaseVersion)=="0.15.4"&&std::string(ui::buildId)=="P154-SIGNALS-05","Release identity");
+    check(std::string(ui::releaseVersion)=="0.17.0"&&std::string(ui::buildId)=="P170-SIMIT-01","Release identity");
+    {auto base=fs::temp_directory_path()/libraryTransactionName();struct Cleanup{fs::path p;~Cleanup(){std::error_code e;fs::remove_all(p,e);}} cleanup{base};fs::create_directories(base/"out");
+        check(archiveCrc("123456789")==0xCBF43926u,"Archive CRC-32 matches the zip standard");
+        std::string binary;for(int i=0;i<300;++i)binary+=char(i*37);
+        writeArchive(base/"a.zip",{{"Plant.hplant","medium 1000 0.001\n"},{"Plant.hplant.library/Mix/Behaviour.hpp",binary}});
+        auto back=readArchive(base/"a.zip");check(back.size()==2&&back[1].name=="Plant.hplant.library/Mix/Behaviour.hpp"&&back[1].data==binary,"Project archive round trip keeps names and bytes");
+        auto plant=retrieveArchive(back,base/"out");check(plant==base/"out"/"Plant.hplant"&&fs::exists(base/"out"/"Plant.hplant.library"/"Mix"/"Behaviour.hpp"),"Retrieve writes the plant and its project library");
+        bool refused=false;try{retrieveArchive(back,base/"out");}catch(const Error&){refused=true;}check(refused,"Retrieve never overwrites existing files");
+        refused=false;try{writeArchive(base/"b.zip",{{"../evil.txt","x"}});}catch(const Error&){refused=true;}check(refused,"Archive refuses paths that leave the project folder");}
     {auto base=fs::temp_directory_path()/libraryTransactionName();struct Cleanup{fs::path p;~Cleanup(){std::error_code e;fs::remove_all(p,e);}} cleanup{base};
         auto shared=base/"Libraries";fs::create_directories(shared);fs::copy("Libraries/Standard",shared/"Standard",fs::copy_options::recursive);
         auto global=loadLibrary(shared);auto plant=base/"A.hplant",other=base/"B.hplant",clone=base/"Moved"/"Copy.hplant";
@@ -78,13 +91,30 @@ int main(int argc,char** argv)
         rejects([&]{copyProjectTypes(other,global,{"Constant","MissingType"});},"Invalid copy batch rejected");check(localLibrary(other).empty(),"Invalid batch leaves no installed components");
         fs::remove_all(shared/"Standard");check(plan(parsePlant(read(clone)),effectiveLibrary(shared,clone)).plant.objects.size()==1,"Project compiles structurally without installed source type");
     }
+    {
+        const auto attr=[](const std::string& n,const std::string& v){return "<ATTRIBUTE Name=\""+n+"\" Type=\"string\">"+v+"</ATTRIBUTE>";};
+        const auto object=[](const std::string& t,const std::string& body){return "<OBJECT Type=\""+t+"\">"+body+"</OBJECT>";};
+        const auto symbol=[&](const std::string& n,const std::string& at,const std::string& t){return object("HWSymbolSignal",attr("Symbol",n)+attr("Address",at)+attr("Datatype",t)+attr("Comment","Made-up &amp; harmless #1"));};
+        const auto address=[&](const std::string& d,const std::string& at,const std::string& n){return object("HWAddress",attr("Direction",d)+attr("LogicalAddress",at)+attr("SubAddress","0")+attr("Length",n)+attr("LengthSize","BIT"));};
+        const auto cpu=object("HWModule",attr("Name","CPU 315")+attr("SlotNumber","2")+attr("MLFB","6ES7 315-0")+object("HWSymbolTable",symbol("Start_Button","E   0.0","BOOL")+symbol("Lamp","A0.1","BOOL")+symbol("Level","PEW256","WORD")+symbol("Data","DB2","DB2")));
+        const auto card=object("HWModule",attr("Name","4DI")+attr("SlotNumber","4")+address("IN","0","4")+object("HWChannel",attr("SimaticAddress","I0.0")+attr("DataType","BOOL"))+object("HWChannel",attr("SimaticAddress","I0.1")+attr("DataType","BOOL")));
+        const std::string xml="\xEF\xBB\xBF<?xml version=\"1.0\"?><!DOCTYPE CONFIGURATION [<!ELEMENT CONFIGURATION (OBJECT*)>]><CONFIGURATION>"+attr("Tool","HWCNExport")+object("HWCONFIGURATION",attr("ProjectName","Demo")+object("HWStation",attr("Name","Station 1")+attr("Type","S7300")+object("HWDevice",attr("Name","UR")+cpu)+object("HWDevice",attr("Name","ET1")+card)))+"</CONFIGURATION>";
+        const auto hw=importHardware(xml);
+        check(hw.stations.size()==1&&hw.skippedSymbols==1&&hw.stations[0].cpu=="CPU 315","Hardware export gives the station and CPU, leaving blocks out of the signal table");
+        const auto& io=hw.stations[0].signals;
+        check(io.size()==4&&io[0].symbol=="Start_Button"&&io[0].device=="ET1"&&io[0].module=="4DI (slot 4)"&&io[1].symbol.empty()&&io[1].address=="I0.1"&&io[2].symbol=="Level"&&io[3].symbol=="Lamp"&&io[0].comment=="Made-up & harmless #1","Signals are placed on their modules, unnamed channels kept, inputs before outputs");
+        Plant with;addStations(with,hw);addStations(with,hw);
+        check(with.stations.size()==1&&parsePlant(serialize(with)).stations==with.stations,"Imported stations survive saving and re-importing replaces them");
+        bool refused=false;try{importHardware("<CONFIGURATION><OBJECT></CONFIGURATION>");}catch(const Error&){refused=true;}
+        check(refused,"Malformed hardware export is refused");
+    }
     ui::EditorWorkspace editors;
     check(editors.active()==ui::EditorPage::charts&&editors.pages().size()==1,"Editor workspace begins with charts");
     editors.open(ui::EditorPage::portal);editors.open(ui::EditorPage::manager);editors.open(ui::EditorPage::coupling);editors.open(ui::EditorPage::manager);
     check(editors.active()==ui::EditorPage::manager&&editors.pages().size()==4,"Editor tabs preserve existing views and avoid duplicates");
     editors.close(ui::EditorPage::coupling);check(editors.active()==ui::EditorPage::manager&&!editors.contains(ui::EditorPage::coupling),"Closing background editor leaves active page intact");
     editors.close(ui::EditorPage::manager);check(editors.active()==ui::EditorPage::charts&&editors.contains(ui::EditorPage::portal),"Closing active editor returns to charts without losing other tabs");
-    editors.close(ui::EditorPage::charts);check(editors.contains(ui::EditorPage::charts),"Permanent chart workspace cannot be closed");editors.reset();check(editors.pages().size()==1&&editors.active()==ui::EditorPage::charts,"New project clears editor tabs");
+    editors.close(ui::EditorPage::charts);check(!editors.contains(ui::EditorPage::charts)&&editors.active()==ui::EditorPage::portal,"Charts can be closed like any editor");editors.closeAll();check(editors.pages().empty()&&editors.active()==ui::EditorPage::none,"Close all leaves an empty work area");editors.open(ui::EditorPage::charts);check(editors.active()==ui::EditorPage::charts,"An editor reopens after close all");editors.reset();check(editors.pages().size()==1&&editors.active()==ui::EditorPage::charts,"New project clears editor tabs");
     {ui::ChartTabSet tabs;std::vector<std::string> names={"Main","A","B"};check(tabs.close(names,"A")=="B"&&tabs.visible(names)==std::vector<std::string>({"Main","B"}),"Closing chart selects adjacent tab without deleting project chart");tabs.open("A");check(tabs.visible(names)==names,"Navigation reopens closed chart");tabs.close(names,"B");tabs.close(names,"A");check(tabs.close(names,"Main")=="Main"&&tabs.visible(names).size()==1,"Last chart stays open");tabs.retain({"Main"});check(tabs.visible(names)==names,"Deleted chart closure state discarded");}
     auto low=ui::layout(1280,800,0,205,252,false,80),high=ui::layout(1280,800,0,205,252,false,240);check(low.properties.h==80&&high.properties.h==240&&low.work.h-high.work.h==160,"Adjustable property panel allocates exact workspace delta");
     check(ui::toolbarHeight(500,false)>ui::toolbarHeight(1920,false),"Toolbar reserves rows when width is constrained");
@@ -128,6 +158,34 @@ int main(int argc,char** argv)
 
     {Plant tags;tags.plcTags={{"CommandOnly",{"-","-",Direction::command,RegisterType::int16,12,input}},{"FeedbackOnly",{"-","-",Direction::feedback,RegisterType::boolean,12,output}}};validatePlcTags(tags,lib);auto persisted=parsePlant(serialize(tags));check(persisted.plcTags.size()==2&&!tagBound(persisted.plcTags[0])&&persisted.plcTags[0].mapping.type==RegisterType::int16,"Declare typed PLC tags in empty project");auto csv=importTagCsv(exportTagCsv(persisted.plcTags));check(csv.size()==2&&csv[1].symbol=="FeedbackOnly"&&csv[1].mapping==persisted.plcTags[1].mapping,"Named tag CSV round trip including unassigned fields");check(importTagCsv("\xef\xbb\xbf"+exportTagCsv(tags.plcTags)).size()==2,"UTF-8 BOM tag import");rejects([&]{importTagCsv("Symbol,Direction,Type,Address,Object,Field,Role\nT,command,bool,-1,-,-,3\n");},"Negative CSV register rejected");rejects([&]{importTagCsv("Symbol,Direction,Type,Address,Object,Field,Role\nT,command,bogus,1,-,-,3\n");},"Unknown CSV type rejected");tags.objects={s1,s2};bindPlcTag(tags,lib,"CommandOnly","S2","In",input);check(tagBound(tags.plcTags[0]),"Assign declared tag to model input");auto old=serialize(tags);rejects([&]{bindPlcTag(tags,lib,"FeedbackOnly","S2","In",input);},"Wrong direction binding rejected");check(serialize(tags)==old,"Failed tag binding is atomic");bindPlcTag(tags,lib,"FeedbackOnly","S1","Out",output);check(tagBound(tags.plcTags[1]),"Assign declared tag to model output");check(registerValueValid(RegisterType::boolean,1)&&!registerValueValid(RegisterType::boolean,2)&&registerValueValid(RegisterType::int16,-32768)&&!registerValueValid(RegisterType::int16,32768),"Boolean and signed register bounds");}
 
+    {Plant p;p.plcTags={{"DriveCmd",{"-","-",Direction::command,RegisterType::uint32,0,input},"CP1","PAD256"},{"Speed",{"-","-",Direction::command,RegisterType::real32,2,input},"CP1","PAW260",0,1500},{"DriveSts",{"-","-",Direction::feedback,RegisterType::uint32,0,output},"CP1","PED256"},{"Level",{"-","-",Direction::feedback,RegisterType::real32,2,output},"CP1","PEW260",0,100}};
+        auto again=parsePlant(serialize(p));check(again.plcTags.size()==4&&again.plcTags[0].source=="PAD256"&&again.plcTags[1].station=="CP1"&&again.plcTags[1].high==1500,"PLC address binding round trip");
+        std::vector<S7Binding> b;for(const auto& t:p.plcTags){PlcAddress a;check(parsePlcAddress(t.source,a),"Bound address parses");b.push_back({t.mapping,a,t.low,t.high,t.symbol});}
+        Trace quiet(fs::temp_directory_path()/"hydrasim-s7-test"/"s7.log");CouplingBank bank(quiet);std::vector<BoundMapping> fields;unsigned n=0;for(const auto& x:b)fields.push_back({x.mapping,n++,-1e12,1e12,0,false,{}});bank.configure("r1",fields);
+        std::vector<std::string> writes;const S7Transport plc=[&](const std::string& line)->std::string{if(line=="R Q 256 0 D")return "OK "+std::to_string(static_cast<std::int32_t>(0xF52F04E2u));if(line=="R Q 260 0 W")return "OK 13824";writes.push_back(line);return "OK";};
+        const std::vector<std::pair<unsigned,double>> results{{2,double(0xF52F04E2u)},{3,50}};bank.publish(results,false,false);
+        const auto refused=s7Cycle(b,plc,[&](const std::vector<std::uint8_t>& q){return bank.request(q);},[&]{return bank.status();});
+        std::vector<std::pair<unsigned,double>> got;bank.take(got);
+        check(refused==0&&got.size()==2&&got[0].second==double(0xF52F04E2u)&&got[1].second==750,"PLC command double word arrives bit exact; analog word is scaled");
+        check(writes.size()==2&&writes[0]=="W I 256 0 D "+std::to_string(static_cast<std::int32_t>(0xF52F04E2u))&&writes[1]=="W I 260 0 W 13824","Status double word and analog value are written to PLC inputs");
+        rejects([&]{s7Cycle(b,[](const std::string&)->std::string{return "ERR the simulated CPU is powered off";},[&](const std::vector<std::uint8_t>& q){return bank.request(q);},[&]{return bank.status();});},"PLC errors stop the exchange");
+        {hydra_test::report.group("Coupling signal properties");
+         S7Binding level=b[3];setScaling(level.signal,2);level.low=level.high=0;check(s7Encode(level,50)==13824&&s7Encode(level,-100)==-27648&&s7Encode(level,150)==32767,"Bipolar scaling, overflow saturates at 32767");
+         setScaling(level.signal,4);check(s7Decode(level,2500)==250&&std::string(scalingType(4).name)=="PT x00 standard","Temperature scaling PT x00 standard (0.1 degC per raw unit)");
+         setScaling(level.signal,3);level.signal.rawLow=4000;level.signal.rawHigh=20000;level.signal.physLow=0;level.signal.physHigh=10;check(s7Encode(level,5)==12000,"User-defined raw range");
+         level.signal.limit=true;level.signal.limitLow=2;level.signal.limitHigh=8;check(s7Encode(level,9)==s7Encode(level,8)&&s7Decode(level,4000)==2,"Limits apply towards the PLC and towards the simulation");
+         S7Binding speed=b[1];speed.signal.fixed=true;speed.signal.fixValue=321;check(s7Decode(speed,0)==321,"A fixed PLC output gives the simulation the fixed value");
+         Plant q;q.stations.push_back({"CP1","S7-1500","CPU","","","","",""});q.stations[0].signals.push_back({"%IW300","WORD","Spare","","","",true,1234,false,0,0});q.stations[0].signals.push_back({"%IW302","WORD","Forced","","","",false,0,true,77,1,0,100,0,27648});
+         auto again=parsePlant(serialize(q));check(again.stations[0].signals==q.stations[0].signals,"Signal properties survive save and load");
+         auto unbound=s7Bindings(again,"CP1");check(unbound.size()==2&&!unbound[0].bound,"Unbound input signals with a default or a fixed value take part in the coupling");
+         std::vector<std::string> lines;const S7Transport rec=[&](const std::string& line)->std::string{lines.push_back(line);return "OK";};s7Preassign(unbound,rec);
+         check(lines.size()==1&&lines[0]=="W I 300 0 W 1234","The default is written once when the coupling starts");lines.clear();
+         (void)s7Cycle(unbound,rec,[&](const std::vector<std::uint8_t>& x){return bank.request(x);},[&]{return bank.status();});check(lines.size()==1&&lines[0]=="W I 302 0 W "+std::to_string(std::lround(77/100.0*27648)),"A fixed input is written every cycle");
+         {auto st=again.stations[0];st.signals[0].unit="bar";setScaling(st.signals[1],2);st.signals[1].limit=true;st.signals[1].limitLow=-50;st.signals[1].limitHigh=50;auto table=exportSignalTable(st,"PLCSIM/CP1");
+          auto blank=q.stations[0];for(auto& g:blank.signals){PlcSignal plain{g.address,g.type,g.symbol,g.device,g.module,g.comment};g=plain;}
+          check(table.rfind("#Signal properties;",0)==0&&table.find("Spare\tIW\t300\tWORD")!=std::string::npos,"Signal table export in the SIMIT format");
+          check(importSignalTable(blank,table)==2&&blank.signals[0].unit=="bar"&&blank.signals[0].hasDefault&&blank.signals[0].defaultValue==1234&&blank.signals[1].scaling==2&&blank.signals[1].limit&&blank.signals[1].limitLow==-50,"Signal table import restores default, scaling and limits");}
+         hydra_test::report.group("Core");}}
     {Plant p=draft;p.plcTags={{"Command",{"S2","In",Direction::command,RegisterType::real32,0,input}},{"Feedback",{"S1","Out",Direction::feedback,RegisterType::real32,0,output}}};
      auto original=serialize(p);unbindEngineeringTag(p,lib,"Command");check(!tagBound(p.plcTags[0])&&p.plcTags[0].mapping.address==0&&p.plcTags[0].symbol=="Command","Unbind preserves PLC declaration and address");
      auto before=serialize(p);rejects([&]{unbindEngineeringTag(p,lib,"Missing");},"Unknown tag unbind rejected");check(serialize(p)==before,"Failed unbind atomic");
@@ -156,9 +214,8 @@ int main(int argc,char** argv)
     check(hitChartRoute({35,20},{10,20},{90,60},true,false),"Visible outgoing cross-chart stub hit");
     check(hitChartRoute({65,60},{10,20},{90,60},false,true),"Visible incoming cross-chart stub hit");
     check(!hitChartRoute({35,20},{10,20},{90,60},false,true)&&!hitChartRoute({35,20},{10,20},{90,60},false,false),"Hidden routes not selectable");
-    check(pinHit(9,0,1,"Y",PinRole::output)==81&&!pinHit(10,9,1,"Y",PinRole::output),"Nine-DIP pin tolerance");
-    check(pinHit(-39,0,1,"X2",PinRole::input).has_value()&&!pinHit(-39,0,.5,"X2",PinRole::input),"Visible input label is clickable, hidden label is excluded");
-    check(pinHit(0,0,1,"Y",PinRole::output).value()<pinHit(-39,0,1,"X1",PinRole::input).value(),"Pin glyph takes priority over overlapping label");
+    check(pinHit(9,0)==81&&!pinHit(10,9),"Nine-DIP pin tolerance");
+    check(!pinHit(-39,0),"Pins carry no label, so only the terminal is clickable");
     ChartPin from{"S1","Out",PinRole::output},to{"S2","In",PinRole::input};
     for(bool reverse:{false,true}){
         connectChartPins(draft,lib,reverse?to:from,reverse?from:to);
@@ -198,6 +255,17 @@ int main(int argc,char** argv)
      auto in=pinTriangle({0,30},0,0,100,60,true,8),out=pinTriangle({100,30},0,0,100,60,false,8),top=pinTriangle({50,0},0,0,100,60,true,8);
      check(in[0].x==4&&out[0].x==104&&top[0].y==4,"Inputs point inward and outputs outward");
      Plant wired;wired.signals.push_back({"a","Y","b","X"});check(pinConnected(wired,"a","Y",PinRole::output)&&pinConnected(wired,"b","X",PinRole::input)&&!pinConnected(wired,"b","X",PinRole::output)&&!pinConnected(wired,"a","Y",PinRole::physical),"Connector filled state");}
+    {VisualShape box;box.name="Body";box.group="Group 1";box.rotation=45;box.radius[0]=20;box.radius[2]=10;box.hidden=true;VisualShape hex=box;hex.kind="polygon";hex.sides=8;hex.inner=.5;
+     Definition art=graphic;art.visuals={box,hex};art.width=60;art.height=40;art.pitch=12;art.anchors={{"I*",0,10,90,20}};auto back=parseDefinition(serializeDefinition(art));
+     check(back.visuals[0].name=="Body"&&back.visuals[0].group=="Group 1"&&back.visuals[0].rotation==45&&back.visuals[0].radius[2]==10&&back.visuals[0].hidden&&back.visuals[1].sides==8&&back.visuals[1].inner==.5,"Layer properties round trip");
+     check(back.width==60&&back.pitch==12&&back.anchors[0].endX==20,"Component size and connector line round trip");
+     auto last=visualAnchor(back,"I5",5,1);check(last&&last->x==20&&last->y==90,"Pins spread along a slanted line");
+     double w=0,h=0;check(componentSize(back,8,1,w,h)&&w==60&&h==108,"Height grows with connector count");
+     check(!resolveVisual(box,[](const std::string&){return std::optional<double>{};}).visible,"Hidden layer is not drawn");
+     VisualShape bar;bar.x=10;bar.y=45;bar.w=80;bar.h=10;check(!shapeContains(bar,{50,20},1),"Unrotated bar");bar.rotation=90;check(shapeContains(bar,{50,20},1),"Rotated hit test");}
+    {auto plant=parsePlant("step .1\nobject A Constant 0 0 0 0\nobject B ADD 0 0 200 0\nsignal A Y B X1\nroute signal A Y B X1 2 50 60 70 80\n");check(plant.signals[0].bends.size()==2&&parsePlant(serialize(plant)).signals[0].bends[1].y==80,"Wire bend points round trip");
+     rejects([]{parsePlant("step .1\nroute signal A Y B X1 1 0 0\n");},"Route without connection accepted");
+     const auto r=routeThrough({0,0},{{50,60}},{100,100});check(r.size()==5&&hitChartRoute({50,30},{0,0},{100,100},true,true,{{50,60}}),"Routed wire is selectable");}
     auto frozen=graphic;graphic.visuals.clear();check(frozen.visuals.size()==2,"Visual metadata revision isolation");
     // Workspace tests use only metadata; no equipment component is created.
     auto second=draft.objects[0];second.id="T2";draft.objects.push_back(second);editConnection(draft,lib,{"T","O1","B","A"},false,false);editConnection(draft,lib,{"B","B","T2","I1"},false,false);auto deployed=draft;addChart(draft,"Area/Transfer");addChart(draft,"Area/Empty");moveToChart(draft,"T","Area/Transfer");auto chartRound=parsePlant(serialize(draft));check(chartRound.charts.size()==3&&chartRound.objects[0].chart=="Area/Transfer","Chart round trip");check(deployed.charts.size()==1&&deployed.objects[0].chart=="Main","Offline chart edit mutated deployed copy");check(plan(chartRound,lib).nodeCount==plan(deployed,lib).nodeCount,"Chart partition changed physical topology");check(generate(plan(chartRound,lib),lib)==generate(plan(deployed,lib),lib),"Chart-only change altered generated machine-code source");
@@ -234,6 +302,13 @@ int main(int argc,char** argv)
     }
     {auto split=d;split.separatePorts=true;auto r=parseDefinition(serializeDefinition(split));check(r.separatePorts,"Port model metadata roundtrip");auto l=lib;l[d.name]=r;Plant x;x.objects.push_back(Object{});x.objects[0].id="V";x.objects[0].type=d.name;check(plan(x,l).nodeCount==3,"Independent tank nozzle topology");}
     {auto lib=loadLibrary("Libraries");auto source=parsePlant(read("Examples/Signals.hplant"));auto t=exportChartTemplate(source,lib,"Main");check(t.omittedLinks==0,"Full template links");auto copy=instantiateChartTemplate(source,lib,t.text,"Area/Copy","Copy");check(copy.objects.size()==source.objects.size()*2&&copy.signals.size()==source.signals.size()*2&&copy.dt==source.dt,"Template copy and plant settings");check(copy.objects[source.objects.size()].id=="Copy_SourceA"&&copy.objects[source.objects.size()].chart=="Area/Copy","Prefixed template IDs");check(plan(copy,lib).plant.objects.size()==copy.objects.size(),"Template compiles structurally");rejects([&]{instantiateChartTemplate(copy,lib,t.text,"Area/Copy","Other");},"Duplicate chart accepted");rejects([&]{instantiateChartTemplate(copy,lib,t.text,"Area/Other","Copy");},"Duplicate ID accepted");auto old=lib;old.at("Constant").version="99.0";rejects([&]{instantiateChartTemplate(source,old,t.text,"Area/Other","Other");},"Version mismatch accepted");addChart(source,"Other");moveToChart(source,"SourceA","Other");auto partial=exportChartTemplate(source,lib,"Main");check(partial.omittedLinks==2,"External links counted");}
+    {hydra_test::report.group("Time slices and operating modes");auto shipped=loadLibrary("Libraries");
+        auto p=parsePlant("step .05\ntimeslices 50 100 200 500 1000 2000 5000 10000\nopmode synchronous\nmultistep 25\nbacktrack 1 30 50\nobject A Constant -1 -1 0 0\nobject B Constant -1 -1 0 0\nslice A 2 C\nslice B 4\n");
+        auto again=parsePlant(serialize(p));check(again.mode=="synchronous"&&again.multiStep==25&&again.backtracking&&again.backtrackMax==50&&again.objects[0].slice==2&&again.objects[0].subSlice=='C',"Times & operating modes survive save and load");
+        auto planned=plan(p,shipped);check(planned.plant.objects[0].rate==2&&planned.plant.objects[1].rate==10,"Time slices become whole multiples of the base cycle");
+        p.slices[1]=.075;rejects([&]{(void)plan(p,shipped);},"A time slice that is no multiple of the base cycle is rejected");
+        rejects([&]{(void)parsePlant("timeslices 50 100\n");},"All eight time slices are required");
+        rejects([&]{(void)parsePlant("backtrack 1 10 50\n");},"Backtracking interval of at least 30 s");hydra_test::report.group("Core");}
     {hydra_test::report.group("Chart palettes");palette_test::modelTests(loadLibrary("Libraries"));}
     {hydra_test::report.group("Independent PLC connectors");auto shipped=loadLibrary("Libraries");
         auto source=parsePlant("object Sum ADD -1 -1 300 100\nplctag Cmd command int16 0 Sum X1 3\nplctag Enable command bool 1 - - 3\nplctag Result feedback int16 0 Sum Y 4\n");
@@ -259,10 +334,41 @@ int main(int argc,char** argv)
         auto nonzero=parsePlant("object Divider DIV -1 -1 10 10\nplctag Divisor command real32 0 Divider X2 3\n");auto nonzeroBefore=serialize(nonzero);rejects([&]{placePlcConnector(nonzero,shipped,"Divisor","Main",10,10);},"Reject migration that changes a nonzero input default");check(serialize(nonzero)==nonzeroBefore,"Nonzero default mapping stays intact");
         rejects([&]{placePlcConnector(source,shipped,"Cmd","Main",1e9,0);},"Reject out-of-bounds connector coordinates");
     }
+    {
+        {auto all=loadLibrary("Libraries");unsigned bad=0;
+            for(auto& [type,d]:all){Object o;o.type=type;o.in=d.in.max;o.out=d.out.max;o.pins=d.quiet;applyComponentSize(d,o);double w=o.width,h=o.height;const auto pins=pinLayout(d,o,w,h);
+                for(auto a=pins.begin();a!=pins.end();++a)for(auto b=std::next(a);b!=pins.end();++b)if(std::abs(a->second.x-b->second.x)*w<900&&std::abs(a->second.y-b->second.y)*h<900){++bad;std::cerr<<"pins overlap "<<type<<' '<<a->first<<' '<<b->first<<' '<<w<<'x'<<h<<'\n';}}
+            check(bad==0,"Pins never overlap, at maximum pin counts");
+            auto wired=parsePlant("object P Pipe -1 -1 0 0\n");const auto& pipe=all.at("Pipe");check(!pinShown(pipe,wired.objects[0],"Velocity",true),"Optional pin absent until chosen");
+            wired.objects[0].pins={"Velocity"};auto back=parsePlant(serialize(wired));check(pinShown(pipe,back.objects[0],"Velocity",true),"Chosen pin stays present without a wire");}
+        hydra_test::report.group("Lines");auto shipped=loadLibrary("Libraries");auto plant=parsePlant(read("Examples/PipeLines.hplant"));
+        check(serialize(parsePlant(serialize(plant)))==serialize(plant)&&plant.lineVars.size()==2,"Line variables, supply values and picks round trip");
+        check(!plan(plant,shipped).plant.objects.empty(),"Valve feeds a pipe directly and the pipe feeds a tank");
+        auto unpicked=plant;unpicked.signals[0].pick.clear();bool refused=false;try{plan(unpicked,shipped);}catch(const Error&){refused=true;}check(refused,"A scalar input needs a chosen line variable");
+        auto unknown=plant;unknown.signals[0].pick="Nothing";refused=false;try{plan(unknown,shipped);}catch(const Error&){refused=true;}check(refused,"Unknown line variable is rejected");
+        Object pipe=plant.objects[2];auto def=shipped.at("Pipe");check(signalPinCount(def,true,pipe.in,3)-signalPinCount(def,true,pipe.in,1)==2,"Sensor taps are configurable");
+        double content=0,share=1;const Inflow in[]{{1.0,10.0}};mixStorage(content,share,false,1.0,2.0,in);check(std::abs(content-5)<1e-12,"Storage averages a mixed variable");
+        content=0;share=1;mixStorage(content,share,true,1.0,2.0,in);check(content==0,"Label stays while it is half the volume");const Inflow more[]{{1.0,10.0}};mixStorage(content,share,true,2.0,3.0,more);check(content==10,"Label follows the majority");
+    }
     if(argc==3&&std::string(argv[1])=="--emit-library"){
         auto shipped=loadLibrary("Libraries");fs::path d=argv[2];fs::create_directories(d);
-        for(auto& [name,def]:shipped){check(parseDefinition(serializeDefinition(def)).name==name,"Library metadata roundtrip");fs::copy_file(def.directory/def.source,d/("component_"+name+".hpp"),fs::copy_options::overwrite_existing);write(d/("probe_"+name+".cpp"),probeSource(def));}
-        for(auto n:{"ChemBasic","Hydraulics","Signals","ThermalMixing","VirtualPLC","ControlsAndGraphics","PLCConnectors"})write(d/(std::string(n)+".cpp"),generate(plan(parsePlant(read(fs::path("Examples")/(std::string(n)+".hplant"))),shipped),shipped));
+        for(auto& [name,def]:shipped){check(parseDefinition(serializeDefinition(def)).name==name,"Library metadata roundtrip");write(d/("component_"+name+".hpp"),behaviourHeader(def,read(def.directory/def.source)));write(d/("probe_"+name+".cpp"),probeSource(def));}
+        for(auto n:{"ChemBasic","Hydraulics","Signals","ThermalMixing","VirtualPLC","ControlsAndGraphics","PLCConnectors","PipeLines"})write(d/(std::string(n)+".cpp"),generate(plan(parsePlant(read(fs::path("Examples")/(std::string(n)+".hplant"))),shipped),shipped));
+        {hydra_test::report.group("SIMIT behaviour language");auto simit=loadLibrary("Tests/SimitLanguage");auto both=shipped;for(auto& [n,def]:simit){both.emplace(n,def);write(d/("component_"+n+".hpp"),behaviourHeader(def,read(def.directory/def.source)));}
+            auto demo=parsePlant(read("Tests/SimitLanguage/SimitDemo.hplant"));check(parsePlant(serialize(demo)).objects[0].texts.at("Tag")=="Pump #7","Text parameter values survive save and load");
+            check(parseDefinition(serializeDefinition(simit.at("SimitDemo"))).connectionTypes.size()==1&&parseDefinition(serializeDefinition(simit.at("SimitDemo"))).enums.size()==1,"Connection and enumeration types survive save and load");
+            write(d/"SimitDemo.cpp",generate(plan(demo,both),both));
+            auto def=simit.at("SimitDemo");auto fails=[&](const std::string& code,const std::string& expected){auto r=translateSimit(def,code);bool hit=false;for(auto& e:r.errors)if(e.message.find(expected)!=std::string::npos)hit=true;return hit;};
+            check(fails("U = 1;","Input U cannot be assigned"),"Writing an input is rejected");
+            check(fails("Count = 1;","Assign the new value @Count"),"A discrete state is written through @");
+            check(fails("Y = 'Mode.Fast';","not an element of Mode"),"Unknown enumeration elements are rejected");
+            check(fails("Y = _foo(1);","Unknown system function _foo"),"Unknown system functions are rejected");
+            check(fails("$Count = 1;","not a continuous state"),"Derivatives need a continuous state");
+            check(fails("Heat.X = 1;","not a signal of connector Heat"),"Complex connector members are checked");
+            check(fails("//#section Cyclic calculation\nBLOCK\nY = 1;\n","BLOCK without END_BLOCK"),"Unclosed blocks are rejected");
+            check(!fails("//#section Initialization\nCount = 3;\n//#section Cyclic calculation\n@Count = Count;\n","Count"),"Initialization sets states directly");
+            try{(void)behaviourHeader(def,"//#section Cyclic calculation\nY = 1;\nU = 2;\n");check(false,"Translation errors stop the build");}catch(const Error& e){check(std::string(e.what()).find("Cyclic calculation(2): Input U cannot be assigned")!=std::string::npos,"Errors name the SIMIT section and line");}
+            auto sections=splitSimitSections(joinSimitSections({"F","I","C"}));check(sections.functions=="F\n"&&sections.initialization=="I\n"&&sections.cyclic=="C\n","Behaviour sections split and join");hydra_test::report.group("Project-local components");}
         auto wired=parsePlant("object Source Constant -1 -1 40 60\nobject Sum ADD -1 -1 260 60\nparam Source Value 7\n");
         connectChartPins(wired,shipped,{"Source","Y",PinRole::output},{"Sum","X1",PinRole::input});
         connectChartPins(wired,shipped,{"Sum","X2",PinRole::input},{"Source","Y",PinRole::output});
@@ -293,6 +399,67 @@ int main(int argc,char** argv)
 #else
         dlclose(dll);
 #endif
+    }
+    if(argc==3&&std::string(argv[1])=="--simit-module"){
+        hydra_test::report.group("SIMIT behaviour language");
+#ifdef _WIN32
+        auto dll=LoadLibraryW(fs::path(argv[2]).c_str());check(dll!=nullptr,"DLL load");auto get=reinterpret_cast<GetApi>(GetProcAddress(dll,"HydraGetApi"));
+#else
+        auto dll=dlopen(argv[2],RTLD_NOW);if(!dll)throw Error(dlerror());auto get=reinterpret_cast<GetApi>(dlsym(dll,"HydraGetApi"));
+#endif
+        static std::vector<std::string> lines;auto api=get();auto m=api->create();check(m!=nullptr,"SIMIT plant starts");api->destroy(m);
+        hydra::TraceCallback collect=[](void*,std::uint32_t,const char*,const char* text){lines.push_back(text);};
+        m=api->create();api->setTrace(m,collect,nullptr);
+        auto value=[&](const char* object,const char* name){for(unsigned i=0;i<api->fieldCount;++i)if(std::string_view(api->fields[i].object)==object&&std::string_view(api->fields[i].name)==name){double v=0;check(api->get(m,i,&v),"Field readable");return v;}throw Error(std::string("Missing field ")+object+"."+name);};
+        for(int k=0;k<100;++k)check(api->step(m,.01),"SIMIT plant step");
+        const double lag=10*(1-std::exp(-.5));std::cout<<"SimitDemo Y = "<<value("D","Y")<<" (expected "<<lag<<")\n";
+        check(std::abs(value("D","Y")-lag)<1e-6,"Continuous state integrates $X = (Gain*U - X)/Tau");
+        check(value("D","Sum")==3&&value("D","Diff")==-1,"Function with two outputs: (Sum, Diff) = SumDiff(A[0], A[1])");
+        check(value("D","Lim")==5,"Single-output function call Lim = Clamp(...)");
+        check(value("D","V1")==1&&value("D","V2")==3&&value("D","V3")==6,"Vector equation V[i: 0 TO 2] = A[i] + i");
+        check(value("D","H1")==2&&value("D","H2")==4&&value("D","H3")==8,"State vector @H[k: ALL]");
+        check(std::abs(value("D","Mapped")-10*value("D","Y"))<1e-6,"_characteristic interpolates the characteristic parameter");
+        check(value("D","Sel")==1,"Conditional equation with enumeration elements");
+        check(value("D","TagLen")==8,"Text parameter set per object (Pump #7 plus x)");
+        check(value("D","Count")==100&&value("D","Run")==1,"Integer and binary discrete states use Z and @Z");
+        check(std::abs(value("P","Echo")-lag)<1e-6,"Complex connector forward signal reaches the peer");
+        check(std::abs(value("D","Back")-.5*value("P","Echo"))<0.05,"Complex connector backward signal returns");
+        std::size_t incoming=0,printed=0;for(auto& l:lines){if(l=="WARNING: Demo running (incoming)")++incoming;if(l=="printlog: init Pump #7")++printed;}
+        for(auto& l:lines)std::cout<<"trace: "<<l<<"\n";
+        check(incoming==1,"_message enters an incoming message once while it stays active");
+        api->destroy(m);
+#ifdef _WIN32
+        FreeLibrary(dll);
+#else
+        dlclose(dll);
+#endif
+    }
+    if(argc==3&&std::string(argv[1])=="--script-module"){
+        hydra_test::report.group("SIMIT scripts");auto shipped=loadLibrary("Libraries");auto plant=plan(parsePlant(read("Examples/Signals.hplant")),shipped).plant;
+        const auto dir=fs::temp_directory_path()/"hydrasim-script-test";fs::remove_all(dir);fs::create_directories(dir);const auto slash=[&](const fs::path& f){auto s=f.generic_string();std::string r;for(char c:s){if(c=='\\')r+="\\\\";else r+=c;}return r;};
+        Trace trace(dir/"script.log");Runtime r(trace);r.load({fs::absolute(argv[2]),{},plant,"script-test",shipped});r.setSpeed(0);
+        write(dir/"sub.script","// included\nPRINTF \"included %.0f\", \"SourceA/Value\"\nBREAK\nPRINTF \"after break\"\n");
+        const std::string text="META_BLOCKGUI = False\nMETA_CYCLE = 2\n/* a SIMIT test script\n   over two lines */\nOPEN-LOG \""+slash(dir/"log.txt")+"\"\nPLOT \"Sum/Y\"\nPLOT-CYCLE 250\nOPEN-PLOT \""+slash(dir/"plot.txt")+"\"\n"
+            "\"SourceA/Value\" = 4\nINCLUDE \"sub\"\nGO-FOR 1000\nPRINTF \"Sum=%.1f at %.0f ms\", \"Sum/Y\", \"_Time\"\nFIX \"Sum/X1\"\n\"Sum/X1\" = 10\nGO 2\nIF \"Sum/Y\" == 13 && RANGECHECK(\"Sum/Y\", 13.05, 0.1) THEN\n  PRINTF \"fixed input holds\"\nELSE\n  PRINTF \"fixed input lost\"\nENDIF\n"
+            "UNFIX \"Sum/X1\"\nRAMP \"SourceB/Value\" FROM 0 TO 10 IN 1000\nGO-UNTIL \"Sum/Y\" >= 12 TIMEOUT 5000\nPRINTF \"ramp reached %b\", \"_ok\"\nGO-FOR 1000\nSAVE-IC \"scripted\"\nDIALOG \"Continue?\" YESNO\nIF _result THEN\n  PRINTF \"answered yes\"\nENDIF\nSTOP\nSTEP\nCLOSE-PLOT\nCLOSE-LOG\n";
+        auto compiled=compileScript("Test",text,[&](const std::string& n){return read(dir/(n+".script"));});check(compiled.cycle==2&&!compiled.blockGui,"Script properties from META lines");
+        r.startScript(std::move(compiled),{dir,"P-1"});r.start();
+        auto waitFor=[&](const char* status){for(int k=0;k<4000;++k){if(r.snapshot().scriptStatus==status)return true;std::this_thread::sleep_for(std::chrono::milliseconds(5));}return false;};
+        check(waitFor("Dialog"),"Script reaches its DIALOG");auto at=r.snapshot();check(!at.running&&at.scriptDialog=="Continue?","DIALOG pauses the simulation");
+        r.answerScript(1);{const bool fin=waitFor("Finished");auto d=r.snapshot();if(!fin)std::cout<<"script "<<d.scriptStatus<<" line "<<d.scriptLine<<" error "<<d.scriptError<<" running "<<d.running<<"\n";}check(r.snapshot().scriptStatus=="Finished","Script runs to its end after the answer");auto done=r.snapshot();std::cout<<"script error: "<<done.scriptError<<"\n";
+        const auto log=read(dir/"log.txt");std::cout<<log;
+        check(log.find("included 4\r\n")!=std::string::npos&&log.find("after break")==std::string::npos,"INCLUDE runs the included script; BREAK returns to the caller");
+        check(log.find("Sum=7.0 at 1")!=std::string::npos,"Parameter set by the script; GO-FOR waits 1000 ms");
+        check(log.find("fixed input holds")!=std::string::npos,"FIX keeps a connected input at the scripted value");
+        check(log.find("ramp reached True")!=std::string::npos&&log.find("DIALOG Continue? True")!=std::string::npos&&log.find("answered yes")!=std::string::npos,"RAMP, GO-UNTIL, DIALOG and _result");
+        check(!done.running&&fs::exists(dir/"scripted.hsnap"),"STOP pauses; SAVE-IC writes the snapshot into the project");
+        const auto plot=read(dir/"plot.txt");check(plot.rfind("Sum/Y\n0\t",0)==0&&plot.find("\n300\t")!=std::string::npos,"Plot file: header, then time and values every 300 ms (250 rounded up to the 100 ms script cycle)");
+        rejects([&]{(void)compileScript("Bad","GO-FOO 10\n",{});},"Unknown instructions are rejected");
+        try{(void)compileScript("Bad","START\nIF \"A/B\" THEN\nSTOP\n",{});check(false,"IF without ENDIF");}catch(const Error& e){check(std::string(e.what())=="Script 'Bad', Row 2: IF without ENDIF","Compile errors name the script and row");}
+        rejects([&]{(void)compileScript("Bad","PRINTF \"%f %f\", \"A/B\"\n",{});},"PRINTF needs one format specifier per signal");
+        auto [src,name]=splitScriptSignal("Tank\\/1/Level\\/max");check(src=="Tank/1"&&name=="Level/max","Escaped slashes in signal names");
+        auto withMeta=setScriptMeta("META_CYCLE = 3\nSTART\n",5,true);check(scriptCycle(withMeta)==5&&scriptBlocksGui(withMeta)&&withMeta.find("START")!=std::string::npos,"Script properties are written as META lines");
+        r.startScript(compileScript("Fails","\"Nowhere/X\" = 1\n",{}),{dir,""});r.start();check(waitFor("Failed")&&r.snapshot().scriptError.find("Unknown signal")!=std::string::npos,"Runtime errors stop the script with a message");
     }
     if(argc==3&&std::string(argv[1])=="--lifecycle-module"){
         hydra_test::report.group("Runtime lifecycle");
