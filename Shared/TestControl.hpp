@@ -80,7 +80,7 @@ inline void showTestControl(HWND owner,const std::filesystem::path& root,bool al
         DWORD process=0,actual=0;UINT_PTR address=0;std::ifstream marker(root/".acceptance-fixture");marker>>process>>address;
         auto panel=reinterpret_cast<HWND>(address);wchar_t kind[64]{};GetClassNameW(panel,kind,64);GetWindowThreadProcessId(panel,&actual);
         if(process&&process==actual&&std::wstring_view(kind)==L"HydraTestPlayback"){ShowWindow(panel,SW_SHOW);SetForegroundWindow(panel);return;}
-        MessageBoxW(owner,L"The command-line runner is controlling this workspace.",L"Test playback",MB_OK);return;
+        MessageBeep(MB_ICONINFORMATION);return;
     }
     auto& c=testing::control;
     if(!IsWindow(c.w)){c.root=root;c.owner=owner;wchar_t exe[32768]{};GetModuleFileNameW(nullptr,exe,32768);auto stem=std::filesystem::path(exe).stem().wstring();

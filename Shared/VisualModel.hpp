@@ -16,8 +16,15 @@ struct VisualShape {
     // Optional "style" and "path" suffixes; defaults reproduce the original flat primitives.
     bool filled=true;long stroke=-1;double strokeWidth=1.5;
     std::string path;
+    // Editor properties. radius is per corner (top-left, clockwise) as a percentage of the shorter side.
+    std::string name,group;
+    double rotation=0;
+    double radius[4]{0,0,0,0};
+    int sides=6;double inner=1;
+    bool hidden=false;
 };
-struct VisualAnchor {std::string port;double x=0,y=50,endY=50;};
+// endX < 0 means x. "I*", "O*", "input.*" and "output.*" are lines along which pins are spread.
+struct VisualAnchor {std::string port;double x=0,y=50,endY=50,endX=-1;};
 struct VisualPoint {double x,y;};
 struct ResolvedShape {VisualShape shape;bool visible=true;};
 using VisualLookup=std::function<std::optional<double>(const std::string&)>;

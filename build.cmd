@@ -24,7 +24,7 @@ if not exist "%HYDRASIM_VCVARS64%" goto missing
 if not exist ".hydra\logs" mkdir ".hydra\logs"
 echo Visual Studio installation: "%VSROOT%"
 echo Native MSBuild: "%MSBUILD%"
-echo Building HydraSIM v0.15.4 [P154-SIGNALS-05] - %CONFIG% x64
+echo Building HydraSIM v0.16.2 [P162-SIMIT-03] - %CONFIG% x64
 "%MSBUILD%" "HydraSIM.sln" /m /t:Rebuild /p:Configuration=%CONFIG% /p:Platform=x64 /p:VcpkgEnabled=false /nr:false /fl /flp:logfile=.hydra\logs\solution-%CONFIG%.log;verbosity=normal
 if errorlevel 1 goto buildfailed
 
@@ -36,6 +36,7 @@ echo SUCCESS: all three applications built and native tests passed.
 echo HydraPLANT: bin\x64\%CONFIG%\HydraPLANT.exe
 echo HydraTrace: bin\x64\%CONFIG%\HydraTrace.exe
 echo HydraDEV:   bin\x64\%CONFIG%\HydraDEV.exe
+echo PLCSIM V5 helper: bin\x64\%CONFIG%\HydraS7Bridge.exe
 popd
 exit /b 0
 

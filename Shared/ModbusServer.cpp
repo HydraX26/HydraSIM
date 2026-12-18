@@ -9,6 +9,7 @@
 #include <sys/socket.h>
 #include <netinet/in.h>
 #include <arpa/inet.h>
+#include <netdb.h>
 #include <unistd.h>
 #include <cerrno>
 #endif
@@ -57,4 +58,10 @@ port_=ntohs(addr.sin_port);listening_=true;trace_.log(Severity::info,"ModbusTCP"
 while(!stop_){if(!ready(server.value,false))continue;Handle client(accept(server.value,nullptr,nullptr));if(client.value==invalid)continue;connected_=true;trace_.log(Severity::info,"ModbusTCP","Local virtual client connected");while(!stop_){std::array<std::uint8_t,7> h{};if(!transfer(client.value,h,false,stop_,true))break;unsigned size=(unsigned(h[4])<<8)|h[5];if(h[2]||h[3]||size<2||size>254){trace_.log(Severity::warning,"ModbusTCP","Invalid MBAP header; closing session");break;}std::vector<std::uint8_t> body(size-1);if(!transfer(client.value,body,false,stop_))break;auto reply=bank_.request(body);unsigned n=static_cast<unsigned>(reply.size()+1);h[4]=static_cast<std::uint8_t>(n>>8);h[5]=static_cast<std::uint8_t>(n);if(!transfer(client.value,h,true,stop_)||!transfer(client.value,reply,true,stop_))break;}connected_=false;trace_.log(Severity::info,"ModbusTCP","Local client disconnected; last accepted commands held");}
 }catch(...){if(!started)p.set_exception(std::current_exception());else trace_.log(Severity::error,"ModbusTCP","Server worker terminated unexpectedly");}connected_=false;listening_=false;port_=0;});try{result.get();}catch(...){stop();throw;}}
 void ModbusServer::stop(){stop_=true;if(thread_.joinable()){thread_.join();trace_.log(Severity::info,"ModbusTCP","Listener stopped");}listening_=false;connected_=false;port_=0;}
+std::string localHostAddress(){
+    try{SocketSystem system;char name[256]{};if(gethostname(name,sizeof(name))!=0)return "127.0.0.1";
+        addrinfo hints{};hints.ai_family=AF_INET;addrinfo* list=nullptr;if(getaddrinfo(name,nullptr,&hints,&list)!=0||!list)return "127.0.0.1";
+        std::string best="127.0.0.1";for(auto* a=list;a;a=a->ai_next){char text[64]{};const auto* in=reinterpret_cast<const sockaddr_in*>(a->ai_addr);if(inet_ntop(AF_INET,&in->sin_addr,text,sizeof(text))&&std::string(text).rfind("127.",0)!=0){best=text;break;}}
+        freeaddrinfo(list);return best;}catch(...){return "127.0.0.1";}
+}
 }

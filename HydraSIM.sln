@@ -8,6 +8,8 @@ Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "HydraTrace", "HydraTrace\Hy
 EndProject
 Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "HydraDEV", "HydraDEV\HydraDEV.vcxproj", "{93D98A6F-B767-44D5-AF8E-E076E79AB212}"
 EndProject
+Project("{BC8A1FFA-BEE3-4634-8014-F334798102B3}") = "HydraS7Bridge", "HydraS7Bridge\HydraS7Bridge.vcxproj", "{7C1B2E55-6E0A-4C57-9B7E-3D2A9F4B1C10}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|x64 = Debug|x64
@@ -26,5 +28,9 @@ Global
 		{93D98A6F-B767-44D5-AF8E-E076E79AB212}.Debug|x64.Build.0 = Debug|x64
 		{93D98A6F-B767-44D5-AF8E-E076E79AB212}.Release|x64.ActiveCfg = Release|x64
 		{93D98A6F-B767-44D5-AF8E-E076E79AB212}.Release|x64.Build.0 = Release|x64
+		{7C1B2E55-6E0A-4C57-9B7E-3D2A9F4B1C10}.Debug|x64.ActiveCfg = Debug|Win32
+		{7C1B2E55-6E0A-4C57-9B7E-3D2A9F4B1C10}.Debug|x64.Build.0 = Debug|Win32
+		{7C1B2E55-6E0A-4C57-9B7E-3D2A9F4B1C10}.Release|x64.ActiveCfg = Release|Win32
+		{7C1B2E55-6E0A-4C57-9B7E-3D2A9F4B1C10}.Release|x64.Build.0 = Release|Win32
 	EndGlobalSection
 EndGlobal

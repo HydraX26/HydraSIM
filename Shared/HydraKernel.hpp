@@ -2,6 +2,7 @@
 #include "HydraABI.hpp"
 #include <array>
 #include <span>
+#include <type_traits>
 #include <string_view>
 #include <algorithm>
 #include <cmath>
@@ -14,6 +15,31 @@
 namespace hydra {
 struct PortSample { double pressure=0, flowIntoObject=0; bool connected=false; double temperature=293.15; };
 struct InputSample { std::string_view name; double value; };
+// Signal connector data types. Values travel as double; the type says how to read them.
+enum class type { boolean, int32, real, word, dword };
+// One named quantity carried by a line (Pressure, Temperature, Flow, MassFlow, Density or a plant variable).
+struct LineValue { std::string_view name; double value=0; };
+// exists: the object was configured with this connector. connected: something drives or reads it.
+struct PinSample {
+    std::string_view name;
+    double value=0;
+    bool exists=false, connected=false;
+    hydra::type type=hydra::type::real;
+    // Filled for connectors declared "type input Name line" and wired to a line tap.
+    std::span<const LineValue> line{};
+    bool asBool() const { return value!=0; }
+    std::int32_t asInt() const { return static_cast<std::int32_t>(std::llround(value)); }
+    double field(std::string_view key,double fallback=0) const {
+        for (const auto& entry : line) if (entry.name==key) return entry.value;
+        return fallback;
+    }
+};
+// Stores a connector value into a typed field.
+template<class T> void assign(T& destination,double value){
+    if constexpr(std::is_same_v<T,bool>) destination=value!=0;
+    else if constexpr(std::is_integral_v<T>) destination=static_cast<T>(std::llround(value));
+    else destination=static_cast<T>(value);
+}
 struct Context {
     double density, viscosity, time, dt;
     TraceCallback trace=nullptr; void* traceUser=nullptr; const char* object="";
@@ -22,6 +48,16 @@ struct Context {
     double temperature=293.15, specificHeat=4182, thermalConductivity=.598;
     // Physical commands are sampled from the previous accepted tick. No allocation.
     std::span<const InputSample> inputs{};
+    // Signal components: this object's connectors in declaration order (X1, X2, ...).
+    std::span<const PinSample> pins{}, outputPins{};
+    PinSample pin(std::string_view name) const {
+        for (const auto& entry : pins) if (entry.name==name) return entry;
+        return {};
+    }
+    PinSample outputPin(std::string_view name) const {
+        for (const auto& entry : outputPins) if (entry.name==name) return entry;
+        return {};
+    }
     double input(std::string_view name, double fallback=0) const {
         for (const auto& entry : inputs) if (entry.name==name) return entry.value;
         return fallback;
@@ -137,9 +173,9 @@ template<class P,class S> double nodeTemperature(const P& p,const S& s,const Con
 // temperature reference is rejected; stagnant nodes retain their last accepted value.
 template<std::size_t N,std::size_t E> bool transportHeat(const std::array<bool,N>& fixed,
     std::array<double,N>& t,const std::array<Edge,E>& edges,const std::array<double,E>& q,
-    const std::array<ThermalLaw,E>& laws,std::array<double,E>& delivered,NetworkWorkspace<N,E>& w){
+    const std::array<ThermalLaw,E>& laws,std::array<double,E>& delivered,NetworkWorkspace<N,E>& w,bool positive=true){
     w.reached=fixed; w.scale.fill(0); w.residual.fill(0);
-    for(std::size_t i=0;i<N;++i)if(!finite(t[i])||t[i]<=0)return false;
+    for(std::size_t i=0;i<N;++i)if(!finite(t[i])||(positive&&t[i]<=0))return false;
     for(std::size_t k=0;k<E;++k){const auto& e=edges[k];const auto& l=laws[k];
         if(e.a>=N||e.b>=N||!finite(q[k])||!finite(l.retention)||!finite(l.offset)||l.retention<0||l.retention>1)return false;
         if(q[k]==0)continue;
@@ -150,9 +186,42 @@ template<std::size_t N,std::size_t E> bool transportHeat(const std::array<bool,N
     if constexpr(N>0){bool uniform=true;for(double v:t)uniform=uniform&&v==t[0];for(const auto& l:laws)uniform=uniform&&l.retention==1&&l.offset==0;if(uniform){delivered.fill(t[0]);return true;}}
     for(std::size_t k=0;k<E;++k){if(q[k]==0)continue;auto a=q[k]>0?edges[k].a:edges[k].b,b=q[k]>0?edges[k].b:edges[k].a;if(fixed[b])continue;double weight=std::abs(q[k])/w.scale[b];w.matrix[b][a]-=weight*laws[k].retention;w.rhs[b]+=weight*laws[k].offset;}
     if(!linearCorrection(w.matrix,w.rhs))return false;
-    for(double v:w.rhs)if(!finite(v)||v<=0)return false;
-    for(std::size_t k=0;k<E;++k){auto a=q[k]>=0?edges[k].a:edges[k].b;delivered[k]=q[k]==0?w.rhs[a]:laws[k].retention*w.rhs[a]+laws[k].offset;if(!finite(delivered[k])||delivered[k]<=0)return false;}
+    for(double v:w.rhs)if(!finite(v)||(positive&&v<=0))return false;
+    for(std::size_t k=0;k<E;++k){auto a=q[k]>=0?edges[k].a:edges[k].b;delivered[k]=q[k]==0?w.rhs[a]:laws[k].retention*w.rhs[a]+laws[k].offset;if(!finite(delivered[k])||(positive&&delivered[k]<=0))return false;}
     t=w.rhs;return true;
+}
+// A branch may change a line variable by defining lineLaw(par,state,context,flow,name) like thermalLaw.
+template<class P,class S> ThermalLaw branchLine(const P& p,const S& s,const Context& c,double q,std::string_view name){
+    if constexpr(requires { lineLaw(p,s,c,q,name); }) return lineLaw(p,s,c,q,name);
+    else return {};
+}
+// Labels such as a liquid type cannot be averaged: each node takes the value of its largest inflow.
+template<std::size_t N,std::size_t E> void transportDominant(const std::array<bool,N>& fixed,
+    std::array<double,N>& t,const std::array<Edge,E>& edges,const std::array<double,E>& q,std::array<double,E>& delivered){
+    for(std::size_t pass=0;pass<N;++pass){bool changed=false;
+        for(std::size_t i=0;i<N;++i){if(fixed[i])continue;double best=0,value=t[i];
+            for(std::size_t k=0;k<E;++k){if(q[k]==0)continue;const auto from=q[k]>0?edges[k].a:edges[k].b,to=q[k]>0?edges[k].b:edges[k].a;
+                if(to==i&&std::abs(q[k])>best){best=std::abs(q[k]);value=t[from];}}
+            if(value!=t[i]){t[i]=value;changed=true;}}
+        if(!changed)break;}
+    for(std::size_t k=0;k<E;++k)delivered[k]=t[q[k]>=0?edges[k].a:edges[k].b];
+}
+// Liquid volume of a storage component, or a negative number when it holds none.
+template<class P,class S> double inventory(const P& p,const S& s){
+    if constexpr(requires { volume(p,s); }) return volume(p,s);
+    else return -1;
+}
+// Well-mixed storage: the volume changes from v0 to v1 while "in" (m3) of liquid carrying "value" enters.
+struct Inflow { double amount=0,value=0; };
+inline void mixStorage(double& content,double& share,bool dominant,double v0,double v1,std::span<const Inflow> in){
+    double total=0,weighted=0;
+    for(const auto& f:in){total+=f.amount;weighted+=f.amount*f.value;}
+    if(!(total>0))return;
+    if(!dominant){if(v1>0)content=(content*(v1-total)+weighted)/v1;return;}
+    // Track how much of the vessel still carries the current label; switch once it is the minority.
+    for(const auto& f:in){if(!(f.amount>0)||!(v0+f.amount>0))continue;
+        share=(share*v0+(f.value==content?f.amount:0))/(v0+f.amount);v0+=f.amount;
+        if(share<.5){content=f.value;share=1-share;}}
 }
 struct RateClock {
     unsigned ticks=0; double elapsed=0;

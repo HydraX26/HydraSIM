@@ -16,6 +16,8 @@
 <ClCompile Include="..\Tests\CouplingTests.cpp"/>
 <ClCompile Include="..\Shared\App.cpp"/>
 <ClCompile Include="..\Shared\Model.cpp"/>
+<ClCompile Include="..\Shared\SimitLang.cpp"/>
+<ClCompile Include="..\Shared\Script.cpp"/>
 <ClCompile Include="..\Shared\VisualModel.cpp"/>
 <ClCompile Include="..\Shared\Engineering.cpp"/>
 <ClCompile Include="..\Shared\Generate.cpp"/>

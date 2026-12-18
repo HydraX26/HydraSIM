@@ -8,7 +8,7 @@
 namespace hydra::ui {
 enum class Palette { components, controls, graphic };
 struct PaletteItem {std::string_view type,label,category;Palette page;};
-inline constexpr std::array<PaletteItem,13> paletteItems{{
+inline constexpr std::array<PaletteItem,16> paletteItems{{
  {"ControlBinaryDisplay","Binary display","Display",Palette::controls},
  {"ControlAnalogDisplay","Analog display","Display",Palette::controls},
  {"ControlDigitalDisplay","Digital display","Display",Palette::controls},
@@ -21,12 +21,16 @@ inline constexpr std::array<PaletteItem,13> paletteItems{{
  {"GraphicText","Text","Graphic elements",Palette::graphic},
  {"GraphicLine","Line","Graphic elements",Palette::graphic},
  {"GraphicRectangle","Rectangle","Graphic elements",Palette::graphic},
- {"GraphicEllipse","Ellipse","Graphic elements",Palette::graphic}
+ {"GraphicEllipse","Ellipse","Graphic elements",Palette::graphic},
+ {"GraphicPolyline","Polyline","Graphic elements",Palette::graphic},
+ {"GraphicPolygon","Polygon","Graphic elements",Palette::graphic},
+ {"GraphicArc","Ellipse arc","Graphic elements",Palette::graphic}
 }};
 inline const PaletteItem* paletteItem(std::string_view type){for(const auto& item:paletteItems)if(item.type==type)return &item;return nullptr;}
 inline Palette paletteOf(std::string_view type){auto* item=paletteItem(type);return item?item->page:Palette::components;}
 inline bool isGraphic(std::string_view type){return paletteOf(type)==Palette::graphic;}
-inline std::string graphicCaption(std::string_view type,const std::string& caption,const std::string& fallback){return type=="GraphicText"&&!caption.empty()?caption:fallback;}
+// GraphicText shows its caption; any symbol text written as "$caption" shows the object's caption too (chart labels).
+inline std::string graphicCaption(std::string_view type,const std::string& caption,const std::string& fallback){if(fallback=="$caption")return caption;return type=="GraphicText"&&!caption.empty()?caption:fallback;}
 inline std::optional<double> directControlValue(std::string_view type,double current,double horizontal){
  if(!std::isfinite(current)||!std::isfinite(horizontal))return {};
  if(type=="ControlSwitch"||type=="ControlButton")return current==0?1.:0.;

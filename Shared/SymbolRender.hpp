@@ -6,18 +6,9 @@
 #include <vector>
 namespace hydra::ui {
 inline bool symbolGeometry(const VisualShape& s){return s.kind!="text"&&s.kind!="control";}
-// Points of the shape inside a device rectangle, as cubic segments.
-inline VectorPath devicePath(const VisualShape& s,float x,float y,float w,float h){
-    VectorPath p;
-    if(s.kind=="path"){p=parsePath(s.path);mapPath(p,[&](VisualPoint v){return VisualPoint{x+v.x*w/100,y+v.y*h/100};});}
-    else if(s.kind=="ellipse")p=ellipsePath(x,y,w,h);
-    else if(s.kind=="rect")p=rectanglePath(x,y,w,h);
-    else{const bool up=s.kind=="lineup";p.nodes={corner(x,up?y+h:y),corner(x+w,up?y:y+h)};}
-    return p;
-}
 inline void drawShape(ID2D1Factory* factory,ID2D1RenderTarget* target,ID2D1SolidColorBrush* brush,const VisualShape& s,D2D1_RECT_F r,float scale=1){
     const bool line=s.kind=="line"||s.kind=="lineup";
-    const auto path=devicePath(s,r.left,r.top,r.right-r.left,r.bottom-r.top);
+    const auto path=shapeOutline(s,r.left,r.top,r.right-r.left,r.bottom-r.top);
     ID2D1PathGeometry* geometry=nullptr;ID2D1GeometrySink* sink=nullptr;
     if(FAILED(factory->CreatePathGeometry(&geometry)))return;
     if(SUCCEEDED(geometry->Open(&sink))){
@@ -39,7 +30,7 @@ inline void drawShape(ID2D1Factory* factory,ID2D1RenderTarget* target,ID2D1Solid
 inline COLORREF colorRef(unsigned c){return RGB((c>>16)&255,(c>>8)&255,c&255);}
 inline void drawShapeGdi(HDC dc,const VisualShape& s,const RECT& r){
     const bool line=s.kind=="line"||s.kind=="lineup";
-    const auto path=devicePath(s,float(r.left),float(r.top),float(r.right-r.left),float(r.bottom-r.top));
+    const auto path=shapeOutline(s,r.left,r.top,r.right-r.left,r.bottom-r.top);
     const long stroke=s.stroke>=0?s.stroke:line?long(s.color):s.filled?long(s.color):-1;
     auto brush=!line&&s.filled?CreateSolidBrush(colorRef(s.color)):static_cast<HBRUSH>(GetStockObject(NULL_BRUSH));
     auto pen=stroke>=0?CreatePen(PS_SOLID,std::max(1,int(s.strokeWidth)),colorRef(unsigned(stroke))):static_cast<HPEN>(GetStockObject(NULL_PEN));

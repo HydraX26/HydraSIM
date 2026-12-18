@@ -34,7 +34,7 @@ public:
     void retain(const std::vector<std::string>& charts){std::erase_if(views_,[&](const auto& entry){return std::find(charts.begin(),charts.end(),entry.first)==charts.end();});}
 };
 inline double snapCoordinate(double value,bool enabled){return std::clamp(enabled?std::round(value/10)*10:value,-1e6,1e6);}
-inline void addChart(Plant& p,const std::string& name){if(!validChartPath(name))throw Error("Invalid chart path (use identifiers separated by /)");if(name=="Main"||std::find(p.charts.begin(),p.charts.end(),name)!=p.charts.end())throw Error("Chart already exists");auto next=p;next.charts.push_back(name);p=parsePlant(serialize(next));}
+inline void addChart(Plant& p,const std::string& name){if(!validChartPath(name))throw Error("Invalid chart path (names separated by /, no quotes or #)");if(name=="Main"||std::find(p.charts.begin(),p.charts.end(),name)!=p.charts.end())throw Error("Chart already exists");auto next=p;next.charts.push_back(name);p=parsePlant(serialize(next));}
 inline void removeChart(Plant& p,const std::string& name){if(name=="Main")throw Error("Main chart cannot be removed");if(std::any_of(p.objects.begin(),p.objects.end(),[&](auto& o){return o.chart==name;}))throw Error("Move or remove chart objects first");if(!std::erase(p.charts,name))throw Error("Chart not found");}
 inline void moveToChart(Plant& p,const std::string& id,const std::string& chart){if(std::find(p.charts.begin(),p.charts.end(),chart)==p.charts.end())throw Error("Chart not found");auto it=std::find_if(p.objects.begin(),p.objects.end(),[&](auto& o){return o.id==id;});if(it==p.objects.end())throw Error("Object not found");it->chart=chart;}
 }

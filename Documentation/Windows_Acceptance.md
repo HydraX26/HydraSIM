@@ -94,5 +94,9 @@ The earlier no-component checks above describe the empty v0.6 baseline; this rel
 - Offline, change Heading text and dimensions; save, reopen, fit chart and verify the actual rendered text and bounds. Check both online and offline rendering, high DPI and narrow windows.
 - Run Testing workspace scenario and native smoke tests. Record actual desktop evidence separately; portable success is not a Windows pass.
 
+## v0.16.1 — Pending desktop acceptance
+
+`Session::click` now invokes a command through `WM_COMMAND` when its button is hidden by the SIMIT layout, `Session::taskPage` selects the right-edge cards (old page 3, the PLC tab, no longer exists and selects nothing), and the navigation helpers skip the "New coupling" entry. The suite has not been run on Windows yet.
+
 ## v0.15.4 — Pending desktop acceptance
 RUNTIME-001: declare an unassigned tag; create an empty chart; filter the Signals task card; drag the actual visible signal row to the canvas; verify stored connector and assignment; undo both edits. VIEW-001: open PLC connector example from portal. ENGINE-001: build the example via production MSVC compiler and run real loopback TCP connector exchange. Not executed in the Linux environment.

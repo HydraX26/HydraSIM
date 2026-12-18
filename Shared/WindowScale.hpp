@@ -12,7 +12,13 @@ inline HFONT scaledFont(HWND h,bool code=false){
     struct Fonts{std::map<std::pair<int,bool>,HFONT> handles;~Fonts(){for(auto [k,v]:handles)if(v)DeleteObject(v);}};
     static Fonts cache;
     auto& font=cache.handles[{dpi(h),code}];
-    if(!font)font=CreateFontW(-pixels(h,code?15:13),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,code?FIXED_PITCH:DEFAULT_PITCH,code?L"Consolas":L"Segoe UI");
+    if(!font)font=CreateFontW(-pixels(h,code?13:12),0,0,0,FW_NORMAL,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,code?FIXED_PITCH:DEFAULT_PITCH,code?L"Courier New":L"Tahoma");
     return font?font:reinterpret_cast<HFONT>(GetStockObject(DEFAULT_GUI_FONT));
+}
+// Bold variant of the interface font, for tree folders and headings.
+inline HFONT boldFont(HWND h){
+    static std::map<int,HFONT> handles;auto& font=handles[dpi(h)];
+    if(!font)font=CreateFontW(-pixels(h,12),0,0,0,FW_BOLD,FALSE,FALSE,FALSE,DEFAULT_CHARSET,OUT_DEFAULT_PRECIS,CLIP_DEFAULT_PRECIS,CLEARTYPE_QUALITY,DEFAULT_PITCH,L"Tahoma");
+    return font?font:scaledFont(h);
 }
 }

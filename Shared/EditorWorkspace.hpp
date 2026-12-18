@@ -7,7 +7,7 @@
 #include <vector>
 namespace hydra::ui {
 // Workspaces are views of a single draft, not independent copies of the model.
-enum class EditorPage { charts, manager, coupling, portal };
+enum class EditorPage { charts, manager, coupling, portal, hardware, none, distribution, messages, find, check, script };
 class EditorWorkspace {
     std::vector<EditorPage> pages_{EditorPage::charts};
     EditorPage active_=EditorPage::charts;
@@ -15,8 +15,10 @@ public:
     const auto& pages() const noexcept {return pages_;}
     EditorPage active() const noexcept {return active_;}
     bool contains(EditorPage p) const {return std::find(pages_.begin(),pages_.end(),p)!=pages_.end();}
-    void open(EditorPage p){if(!contains(p))pages_.push_back(p);active_=p;}
-    void close(EditorPage p){if(p==EditorPage::charts)return;auto it=std::find(pages_.begin(),pages_.end(),p);if(it==pages_.end())return;pages_.erase(it);if(active_==p)active_=EditorPage::charts;}
+    void open(EditorPage p){if(p!=EditorPage::none&&!contains(p))pages_.push_back(p);active_=p;}
+    void close(EditorPage p){auto it=std::find(pages_.begin(),pages_.end(),p);if(it==pages_.end())return;pages_.erase(it);
+        if(active_==p)active_=contains(EditorPage::charts)?EditorPage::charts:pages_.empty()?EditorPage::none:pages_.back();}
+    void closeAll(){pages_.clear();active_=EditorPage::none;}
     void reset(){pages_={EditorPage::charts};active_=EditorPage::charts;}
 };
 // Closed chart tabs are session UI state, never deletion of project charts.

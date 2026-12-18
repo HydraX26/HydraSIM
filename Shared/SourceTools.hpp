@@ -13,7 +13,10 @@ inline const std::set<std::wstring> keywords = {
     L"constexpr",L"continue",L"default",L"do",L"double",L"else",L"enum",L"false",L"float",
     L"for",L"if",L"inline",L"int",L"long",L"namespace",L"noexcept",L"nullptr",L"private",
     L"public",L"return",L"sizeof",L"static",L"static_cast",L"struct",L"switch",L"template",
-    L"throw",L"true",L"try",L"typename",L"unsigned",L"using",L"void",L"while"};
+    L"throw",L"true",L"try",L"typename",L"unsigned",L"using",L"void",L"while",
+    // SIMIT behavior description (CTE)
+    L"BLOCK",L"END_BLOCK",L"FUNCTION",L"END_FUNCTION",L"AND",L"OR",L"XOR",L"NOT",L"TRUE",L"FALSE",L"True",L"False",
+    L"ELSE",L"TO",L"ALL",L"binary",L"analog",L"integer",L"text",L"string",L"byte",L"sbyte",L"short",L"ushort",L"uint",L"ulong"};
 inline const std::set<std::wstring> sdk = {
     L"hydra",L"Context",L"Parameters",L"State",L"Inputs",L"Outputs",L"BranchLaw",L"ThermalLaw",
     L"calculate",L"update",L"law",L"pressure",L"pressureAt",L"thermalLaw",L"sourceTemperature"};
@@ -25,7 +28,7 @@ template<class Emit> void scan(std::wstring_view s, size_t limit, Emit emit) {
         if (c==L'/' && i<s.size() && s[i]==L'*') {
             auto end=s.find(L"*/",i+1);
             i=end==s.npos?s.size():end+2; ink=Ink::comment;
-        } else if ((c==L'/' && i<s.size() && s[i]==L'/') || c==L'#') {
+        } else if ((c==L'/' && i<s.size() && s[i]==L'/') || (c==L'#' && [&]{size_t k=start;while(k>0&&(s[k-1]==L' '||s[k-1]==L'\t'))--k;return k==0||s[k-1]==L'\n'||s[k-1]==L'\r';}())) {
             i=s.find_first_of(L"\r\n",i);
             if(i==s.npos)i=s.size();
             ink=c==L'#'?Ink::directive:Ink::comment;

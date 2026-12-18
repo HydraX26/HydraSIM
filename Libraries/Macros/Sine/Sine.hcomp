@@ -1,0 +1,20 @@
+name Sine
+kind signal
+version 1.0
+source Behaviour.hpp
+param Amplitude 1 -1e12 1e12 1
+param Period 10 0.001 1e9 1
+unit param Period "s"
+param Offset 0 -1e12 1e12 1
+state Phase 0
+output Y 0
+visual basic rect 0 0 100 100 5263440 5263440 none - 0 1 ""
+visual basic rect 1 2 98 96 16777215 16777215 none - 0 1 ""
+visual basic text 6 24 88 40 2383239 2383239 none - 0 1 "SINE"
+anchor output.Y 100 50.0 50.0
+visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
+visual link text 5 12 90 76 2383239 2383239 none - 0 1 "SINE"
+visual window text 5 10 90 20 1523286 1523286 text output.Y 0 1 "Y:"
+visual window control 10 40 80 22 2383239 2383239 text param.Amplitude 0 1 "Amplitude:"
+visual window control 10 68 80 22 2383239 2383239 text param.Period 0 1 "Period (s):"
+description "Sine signal generator: Offset plus Amplitude, repeating every Period seconds."

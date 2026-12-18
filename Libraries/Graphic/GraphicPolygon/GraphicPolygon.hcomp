@@ -1,0 +1,8 @@
+name GraphicPolygon
+kind signal
+version 1.0
+source Behaviour.hpp
+param Style 0 0 1 0
+choices Style Blue Black
+visual basic path 0 0 100 100 14280684 15132648 color param.Style 0 1 "" style 1 3500945 2 path "M 50 0 L 100 40 L 80 100 L 20 100 L 0 40 Z"
+description "Static chart polygon. Pick it on the Graphic card, then click points on the chart (drag for a curve at a point); double-click or Enter closes it."

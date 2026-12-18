@@ -76,13 +76,38 @@ inline std::vector<VisualPoint> flattenPath(const VectorPath& path){
     return out;
 }
 inline double segmentDistance(VisualPoint p,VisualPoint a,VisualPoint b){const double dx=b.x-a.x,dy=b.y-a.y,l=dx*dx+dy*dy,t=l?std::clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0.0,1.0):0;return std::hypot(p.x-a.x-t*dx,p.y-a.y-t*dy);}
+inline void rotatePath(VectorPath& p,VisualPoint c,double degrees){
+    const double a=degrees*3.14159265358979323846/180,cs=std::cos(a),sn=std::sin(a);
+    mapPath(p,[&](VisualPoint v){return VisualPoint{c.x+(v.x-c.x)*cs-(v.y-c.y)*sn,c.y+(v.x-c.x)*sn+(v.y-c.y)*cs};});
+}
+inline VectorPath cornerPath(double x,double y,double w,double h,const double (&radius)[4]){
+    VectorPath p;p.closed=true;const double side=std::min(w,h);
+    const VisualPoint at[4]{{x,y},{x+w,y},{x+w,y+h},{x,y+h}},before[4]{{0,1},{-1,0},{0,-1},{1,0}},after[4]{{1,0},{0,1},{-1,0},{0,-1}};
+    for(int i=0;i<4;++i){const double r=radius[i]*side/100,k=r*(1-.5523);const auto c=at[i];
+        if(r<=0){p.nodes.push_back(corner(c.x,c.y));continue;}
+        const VisualPoint from{c.x+before[i].x*r,c.y+before[i].y*r},to{c.x+after[i].x*r,c.y+after[i].y*r};
+        p.nodes.push_back({from,from,{c.x+before[i].x*k,c.y+before[i].y*k}});p.nodes.push_back({to,{c.x+after[i].x*k,c.y+after[i].y*k},to});}
+    return p;
+}
+// The outline of any geometric shape inside the box (x,y,w,h), in that box's coordinate system.
+// Rotation is applied here, so pass device or chart units to keep angles true.
+inline VectorPath shapeOutline(const VisualShape& s,double x,double y,double w,double h){
+    VectorPath p;
+    if(s.kind=="path"){p=parsePath(s.path);mapPath(p,[&](VisualPoint v){return VisualPoint{x+v.x*w/100,y+v.y*h/100};});}
+    else if(s.kind=="ellipse")p=ellipsePath(x,y,w,h);
+    else if(s.kind=="polygon")p=polygonPath(x,y,w,h,s.sides,s.inner);
+    else if(s.kind=="line"||s.kind=="lineup"){const bool up=s.kind=="lineup";p.nodes={corner(x,up?y+h:y),corner(x+w,up?y:y+h)};}
+    else p=cornerPath(x,y,w,h,s.radius);
+    if(s.rotation!=0)rotatePath(p,{x+w/2,y+h/2},s.rotation);
+    return p;
+}
 // Hit testing in artboard units. Unfilled shapes are picked by their outline only.
-inline bool shapeContains(const VisualShape& s,VisualPoint p,double tolerance){
-    if(s.kind=="text"||s.kind=="control")return p.x>=s.x-tolerance&&p.x<=s.x+s.w+tolerance&&p.y>=s.y-tolerance&&p.y<=s.y+s.h+tolerance;
-    if(s.kind=="line"||s.kind=="lineup"){const bool up=s.kind=="lineup";return segmentDistance(p,{s.x,up?s.y+s.h:s.y},{s.x+s.w,up?s.y:s.y+s.h})<=tolerance;}
-    const auto path=s.kind=="path"?toArtboard(s):s.kind=="ellipse"?ellipsePath(s.x,s.y,s.w,s.h):rectanglePath(s.x,s.y,s.w,s.h);
-    const auto v=flattenPath(path);bool inside=false;
-    for(std::size_t i=0,j=v.size()-1;i<v.size();j=i++){if(s.filled&&((v[i].y>p.y)!=(v[j].y>p.y))&&p.x<(v[j].x-v[i].x)*(p.y-v[i].y)/(v[j].y-v[i].y)+v[i].x)inside=!inside;
+inline bool shapeContains(const VisualShape& s,VisualPoint p,double tolerance,double width=100,double height=100){
+    p={p.x*width/100,p.y*height/100};
+    const double x=s.x*width/100,y=s.y*height/100,w=s.w*width/100,h=s.h*height/100;
+    if(s.kind=="text"||s.kind=="control")return p.x>=x-tolerance&&p.x<=x+w+tolerance&&p.y>=y-tolerance&&p.y<=y+h+tolerance;
+    const auto v=flattenPath(shapeOutline(s,x,y,w,h));bool inside=false;const bool open=s.kind=="line"||s.kind=="lineup";
+    for(std::size_t i=0,j=v.size()-1;i<v.size();j=i++){if(!open&&s.filled&&((v[i].y>p.y)!=(v[j].y>p.y))&&p.x<(v[j].x-v[i].x)*(p.y-v[i].y)/(v[j].y-v[i].y)+v[i].x)inside=!inside;
         if(i&&segmentDistance(p,v[i-1],v[i])<=tolerance)return true;}
     return inside;
 }

@@ -1,0 +1,33 @@
+name DriveDW
+kind signal
+version 1.0
+source Behaviour.hpp
+input Command 0
+type input Command dword
+param RunForwardCode 62767 0 65535 1
+param RunningForwardCode 62767 0 65535 1
+param StoppedCode 0 0 65535 1
+param MaxSpeed 1500 1 65535 1
+unit param MaxSpeed "rpm"
+param RampTime 3 0 3600 1
+unit param RampTime "s"
+state Actual 0
+unit state Actual "rpm"
+output Status 0
+type output Status dword
+output Speed 0
+unit output Speed "rpm"
+visual basic rect 0 0 100 100 3492440 3492440 none - 0 1 ""
+visual basic rect 2 3 96 94 16777215 16777215 none - 0 1 ""
+visual basic text 5 5 90 30 3492440 3492440 none - 0 1 "DRIVE"
+visual basic text 5 65 90 30 3492440 3492440 text output.Speed 0 1 ""
+anchor input.Command 0 50 50
+anchor output.Status 100 35 35
+anchor output.Speed 100 65 65
+visual link rect 0 0 100 100 14871281 14871281 none - 0 1 ""
+visual link text 2 5 96 90 3492440 3492440 none - 0 1 "DriveDW"
+visual window text 3 4 94 18 3492440 3492440 text output.Speed 0 1 "Speed (rpm):"
+visual window control 3 24 94 18 3492440 3492440 text param.RunForwardCode 0 1 "Run code:"
+visual window control 3 44 94 18 3492440 3492440 text param.RunningForwardCode 0 1 "Running code:"
+visual window control 3 64 94 18 3492440 3492440 text param.RampTime 0 1 "Ramp (s):"
+description "Example drive with one command double word and one status double word. High word is a code, low word is a speed in rpm. Command F52F04E2 runs forward at 1250 rpm. Codes are decimal parameters (62767 = hex F52F); change them and the behaviour to match the real inverter."

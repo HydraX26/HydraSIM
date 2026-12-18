@@ -133,4 +133,8 @@ visual window text 5 35 90 20 1523286 1523286 text output.Level 0 1 "Level:"
 visual window control 10 65 80 25 2383239 2383239 text param.SurfacePressure 0 1 "SurfacePressure:"
 visual window text 5 54 90 14 1523286 1523286 text output.Mass 0 1 "Mass (kg):"
 visual window text 5 21 90 14 1523286 1523286 text output.Temperature 0 1 "Temperature (K):"
+output Contents 0
+type output Contents line
+anchor output.Contents 100 92 92
+quiet LevelFraction NetFlow Mass Pressure VolumeActual ThermalEnergy HeatPowerActual
 description "Well-mixed constant-area liquid vessel. Independent hydrostatic port pressures. Set group inlet/outlet elevations or individual I1Height..I16Height and O1Height..O16Height; -1 inherits group. InitialTemperature=0 uses plant medium. HeatPower input (W), optional ambient UA. Dry withdrawal, overflow and excessive integration step stop the runtime; no gas or phase change. Temperature and energy integrate with signed advective flow."

@@ -13,6 +13,8 @@
 <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release|x64'"><ClCompile><WarningLevel>Level4</WarningLevel><SDLCheck>true</SDLCheck><LanguageStandard>stdcpp20</LanguageStandard><ConformanceMode>true</ConformanceMode><ExceptionHandling>Sync</ExceptionHandling><PreprocessorDefinitions>UNICODE;_UNICODE;NOMINMAX;HYDRA_DEV;NDEBUG;%(PreprocessorDefinitions)</PreprocessorDefinitions><AdditionalIncludeDirectories>$(ProjectDir)..\Shared;%(AdditionalIncludeDirectories)</AdditionalIncludeDirectories><AdditionalOptions>/utf-8 %(AdditionalOptions)</AdditionalOptions><Optimization>MaxSpeed</Optimization></ClCompile><Link><SubSystem>Windows</SubSystem><GenerateDebugInformation>true</GenerateDebugInformation><AdditionalDependencies>ole32.lib;ws2_32.lib;comctl32.lib;comdlg32.lib;shell32.lib;user32.lib;gdi32.lib;d2d1.lib;dwrite.lib;%(AdditionalDependencies)</AdditionalDependencies></Link></ItemDefinitionGroup>
 <ItemGroup><ClCompile Include="..\Shared\App.cpp"/>
 <ClCompile Include="..\Shared\Model.cpp"/>
+<ClCompile Include="..\Shared\SimitLang.cpp"/>
+<ClCompile Include="..\Shared\Script.cpp"/>
 <ClCompile Include="..\Shared\VisualModel.cpp"/>
 <ClCompile Include="..\Shared\Engineering.cpp"/>
 <ClCompile Include="..\Shared\Generate.cpp"/>

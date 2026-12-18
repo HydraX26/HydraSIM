@@ -30,8 +30,6 @@ output Velocity 0
 unit output Velocity "m/s"
 output Temperature 293.15
 unit output Temperature "K"
-visual basic line 0 50 100 0 3492440 3492440 none - 0 1 ""
-visual basic text 4 2 92 40 3492440 3492440 text output.Flow 0 1 "Q"
 anchor output.Flow 100 16.6667 16.6667
 anchor output.Volume 100 33.3333 33.3333
 anchor output.Reynolds 100 50.0 50.0
@@ -43,4 +41,20 @@ visual link rect 0 0 100 100 14477550 14477550 none - 0 1 ""
 visual link text 5 12 90 76 2383239 2383239 none - 0 1 "Pipe"
 visual window text 5 10 90 20 2383239 2383239 none - 0 1 "Pipe"
 visual window text 5 35 90 20 1523286 1523286 text output.Flow 0 1 "Flow:"
-description "Full single-liquid pipe. Length and diameter define volume and laminar resistance; DarcyFactor and MinorLoss add approximate quadratic losses. Inclination is degrees, positive upward A to B. Flow is signed. No pipe compressibility or thermal storage; liquid temperature is advected without delay."
+size 140 30
+quiet Flow Volume Reynolds PressureA PressureB MassFlow Velocity Temperature
+variadic output Tap 1 0 8 0
+type output Tap line
+visual basic rect 0 36 100 28 3492440 12836339 none - 0 1 ""
+anchor output.MassFlow 80 100 100
+anchor output.Velocity 60 100 100
+anchor output.Temperature 40 100 100
+anchor output.Tap1 50 18 18
+anchor output.Tap2 30 18 18
+anchor output.Tap3 70 18 18
+anchor output.Tap4 40 18 18
+anchor output.Tap5 60 18 18
+anchor output.Tap6 20 18 18
+anchor output.Tap7 80 18 18
+anchor output.Tap8 90 18 18
+description "Full single-liquid pipe. Length and diameter define volume and laminar resistance; DarcyFactor and MinorLoss add approximate quadratic losses. Tap1..Tap8 are sensor points carrying every line variable. Inclination is degrees, positive upward A to B. Flow is signed. No pipe compressibility or thermal storage; liquid temperature is advected without delay."

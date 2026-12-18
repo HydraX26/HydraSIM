@@ -23,6 +23,8 @@ public:
     void take(std::vector<std::pair<unsigned,double>>& commands);
     void publish(std::span<const std::pair<unsigned,double>> values,bool applied,bool failed);
 };
+// First IPv4 address of this computer (not loopback); "127.0.0.1" when there is none. Shown as the SIMIT "Localhost" address.
+std::string localHostAddress();
 class ModbusServer {
     CouplingBank& bank_; Trace& trace_; std::thread thread_; std::atomic<bool> stop_{false},listening_{false},connected_{false}; std::atomic<unsigned> port_{0};
 public:

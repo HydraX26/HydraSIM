@@ -1,0 +1,8 @@
+name GraphicArc
+kind signal
+version 1.0
+source Behaviour.hpp
+param Style 0 0 1 0
+choices Style Blue Black
+visual basic path 0 0 100 100 3500945 1 color param.Style 0 1 "" style 0 3500945 2 path "M 0 100 C 0 44.77 22.39 0 50 0 C 77.61 0 100 44.77 100 100"
+description "Static chart ellipse arc: the upper half of the ellipse in its box. Resize it like any chart object."
